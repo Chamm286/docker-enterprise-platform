@@ -1,0 +1,9 @@
+CONTAINER ID   IMAGE                             COMMAND                  CREATED        STATUS                    PORTS                                                      NAMES
+a021846155c5   portainer/portainer-ce:latest     "/portainer"             21 hours ago   Up 29 minutes             0.0.0.0:8000->8000/tcp, 0.0.0.0:9443->9443/tcp, 9000/tcp   portainer
+d1a7be8d0e42   hashicorp/vault:latest            "docker-entrypoint.s…"   22 hours ago   Up 29 minutes             0.0.0.0:8200->8200/tcp                                     vault
+1a49cebdfd2a   prom/node-exporter:latest         "/bin/node_exporter …"   42 hours ago   Up 29 minutes             0.0.0.0:9100->9100/tcp                                     node-exporter
+ad0bedb48b21   gcr.io/cadvisor/cadvisor:latest   "/usr/bin/cadvisor -…"   42 hours ago   Up 29 minutes (healthy)   0.0.0.0:8080->8080/tcp                                     cadvisor
+7a13cfd2c732   prom/blackbox-exporter:latest     "/bin/blackbox_expor…"   42 hours ago   Up 29 minutes             0.0.0.0:9115->9115/tcp                                     blackbox-exporter
+db1e2c428976   docker-monitoring-secure-app      "docker-entrypoint.s…"   3 days ago     Up 29 minutes (healthy)   0.0.0.0:3000->3000/tcp                                     secure-app
+31e74e0cbe7e   prom/prometheus:latest            "/bin/prometheus --c…"   3 days ago     Up 29 minutes (healthy)   0.0.0.0:9090->9090/tcp                                     prometheus
+d709e0493a52   grafana/grafana:latest            "/run.sh"                3 days ago     Up 29 minutes (healthy)   0.0.0.0:3001->3000/tcp                                     grafana
