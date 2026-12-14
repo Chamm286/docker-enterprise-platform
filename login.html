@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VKU Tech Store - Đăng nhập</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --cyan: #38bdf8;
+            --red: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            padding: 20px;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(56, 189, 248, .16), transparent 27%),
+                radial-gradient(circle at 82% 82%, rgba(16, 185, 129, .10), transparent 28%),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+            background-size: 34px 34px;
+            mask-image: linear-gradient(to bottom, #000, transparent);
+        }
+        .auth-card {
+            width: min(440px, 100%);
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(148,163,184,.22);
+            border-radius: 16px;
+            background: rgba(30,41,59,.72);
+            box-shadow: 0 26px 80px rgba(0,0,0,.38);
+            backdrop-filter: blur(18px);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 25px; }
+        .brand-icon {
+            width: 44px; height: 44px; display: grid; place-items: center;
+            border: 1px solid rgba(56,189,248,.3); border-radius: 12px;
+            background: rgba(56,189,248,.13); font-size: 21px;
+        }
+        .brand h1 { font-size: 19px; letter-spacing: -.03em; }
+        .brand p { margin-top: 4px; color: var(--muted); font-size: 11px; }
+        .tabs {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+            margin-bottom: 22px; padding: 4px;
+            border: 1px solid var(--border); border-radius: 10px;
+            background: rgba(15,23,42,.55);
+        }
+        .tab {
+            padding: 9px; border: 0; border-radius: 7px;
+            background: transparent; color: var(--muted); cursor: pointer;
+            font-size: 12px; font-weight: 700; transition: .2s ease;
+        }
+        .tab.active { background: rgba(56,189,248,.13); color: var(--cyan); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 7px; color: #cbd5e1; font-size: 11px; font-weight: 650; }
+        input {
+            width: 100%; padding: 12px 13px; border: 1px solid var(--border);
+            border-radius: 9px; outline: 0; background: rgba(15,23,42,.72);
+            color: var(--text); font-size: 13px; transition: .2s ease;
+        }
+        input:focus {
+            border-color: rgba(56,189,248,.58);
+            box-shadow: 0 0 0 3px rgba(56,189,248,.08);
+        }
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 44px; }
+        .password-eye {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            width: 34px; height: 34px; border: 0; border-radius: 7px;
+            background: transparent; color: var(--muted); cursor: pointer;
+            font-size: 16px;
+        }
+        .password-eye:hover { color: var(--cyan); background: rgba(56,189,248,.08); }
+        .submit {
+            width: 100%; min-height: 43px; margin-top: 4px; border: 0;
+            border-radius: 9px; background: linear-gradient(135deg,#0ea5e9,#2563eb);
+            color: #fff; cursor: pointer; font-size: 12px; font-weight: 750;
+            transition: .2s ease;
+        }
+        .submit:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(37,99,235,.25);
+        }
+        .submit:disabled { cursor: wait; opacity: .72; }
+        .message { min-height: 19px; margin-top: 14px; color: var(--muted); font-size: 11px; text-align: center; }
+        .message.error { color: #fca5a5; }
+        .message.success { color: #6ee7b7; }
+        .demo {
+            margin-top: 18px; padding: 12px; border: 1px solid var(--border);
+            border-radius: 9px; background: rgba(15,23,42,.45);
+            color: var(--muted); font-size: 10px; line-height: 1.7;
+        }
+        .demo strong { color: #cbd5e1; }
+        .spinner {
+            width: 15px; height: 15px; display: inline-block; margin-right: 7px;
+            border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+            border-radius: 50%; vertical-align: middle; animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width:480px) { .auth-card { padding: 23px 20px; } }
+    </style>
+</head>
+<body>
+    <main class="auth-card">
+        <div class="brand">
+            <div class="brand-icon">🏢</div>
+            <div>
+                <h1>VKU Tech Store</h1>
+                <p>Cổng đăng nhập khách hàng & quản trị</p>
+            </div>
+        </div>
+        <div class="tabs">
+            <button class="tab active" data-mode="login" type="button">Đăng nhập</button>
+            <button class="tab" data-mode="register" type="button">Đăng ký</button>
+        </div>
+        <form id="auth-form">
+            <div class="form-group">
+                <label for="username">Tên đăng nhập</label>
+                <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="24">
+            </div>
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <div class="password-wrap">
+                    <input id="password" name="password" type="password" autocomplete="current-password" required minlength="6">
+                    <button class="password-eye" id="password-eye" type="button" aria-label="Hiện mật khẩu">👁️</button>
+                </div>
+            </div>
+            <button class="submit" id="submit-button" type="submit">Đăng nhập an toàn</button>
+        </form>
+        <div class="message" id="message" role="status" aria-live="polite"></div>
+        <div class="demo">
+            <strong>Tài khoản demo:</strong><br>
+            Admin: <b>admin / admin123</b><br>
+            User: <b>user / user123</b>
+        </div>
+    </main>
+    <script>
+        let mode = "login";
+        const form = document.getElementById("auth-form");
+        const submitButton = document.getElementById("submit-button");
+        const message = document.getElementById("message");
+
+        document.querySelectorAll(".tab").forEach((tab) => {
+            tab.addEventListener("click", () => {
+                mode = tab.dataset.mode;
+                document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+                tab.classList.add("active");
+                submitButton.textContent =
+                    mode === "login" ? "Đăng nhập an toàn" : "Tạo tài khoản User";
+                document.getElementById("password").autocomplete =
+                    mode === "login" ? "current-password" : "new-password";
+                message.textContent = "";
+            });
+
+            document.getElementById("password-eye").addEventListener("click", () => {
+                const password = document.getElementById("password");
+                const isHidden = password.type === "password";
+                password.type = isHidden ? "text" : "password";
+                document.getElementById("password-eye").textContent = isHidden ? "🙈" : "👁️";
+                document.getElementById("password-eye").setAttribute(
+                    "aria-label",
+                    isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                );
+            });
+        });
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="spinner"></span>Đang xác thực...';
+            message.textContent = "";
+            try {
+                const response = await fetch(`/api/${mode}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: document.getElementById("username").value,
+                        password: document.getElementById("password").value
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Xác thực thất bại");
+                sessionStorage.setItem("vku_emis_token", data.token);
+                sessionStorage.setItem("vku_emis_user", JSON.stringify(data.user));
+                message.className = "message success";
+                message.textContent = "Xác thực thành công. Đang chuyển hệ thống...";
+                setTimeout(() => {
+                    window.location.href = data.user.role === "admin" ? "/admin.html" : "/";
+                }, 650);
+            } catch (error) {
+                message.className = "message error";
+                message.textContent = error.message;
+            } finally {
+                setTimeout(() => {
+                    submitButton.disabled = false;
+                    submitButton.textContent =
+                        mode === "login" ? "Đăng nhập an toàn" : "Tạo tài khoản User";
+                }, 650);
+            }
+        });
+    </script>
+</body>
+</html>

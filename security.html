@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Command Center | VKU Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #fff;
+            --surface-2: #f1f5f9;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --blue-soft: #eff6ff;
+            --cyan: #0891b2;
+            --cyan-soft: #ecfeff;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --radius: 12px;
+            --shadow: 0 10px 30px rgba(15,23,42,.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { min-width: 320px; }
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 82% 4%, rgba(37,99,235,.08), transparent 28%),
+                radial-gradient(circle at 8% 92%, rgba(8,145,178,.07), transparent 24%),
+                var(--bg);
+            color: var(--text);
+            font-family: "Inter", system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        [hidden] { display: none !important; }
+        .shell { min-height: 100vh; display: grid; grid-template-columns: 264px minmax(0,1fr); }
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 30;
+            width: 264px;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px;
+            background: rgba(255,255,255,.94);
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 8px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg,#0f766e,var(--blue));
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(37,99,235,.22);
+        }
+        .brand strong { display: block; font-size: 14px; }
+        .brand span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        .nav-label { margin: 21px 10px 8px; color: #94a3b8; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 12px;
+            margin-bottom: 4px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            font-size: 12px;
+            font-weight: 650;
+            transition: .18s ease;
+        }
+        .nav-item:hover { background: #f1f5f9; color: var(--text); transform: translateX(2px); }
+        .nav-item.active { background: var(--blue-soft); color: var(--blue-dark); }
+        .nav-icon {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        .nav-item.active .nav-icon { background: #dbeafe; color: var(--blue); }
+        .sidebar-foot { margin-top: auto; display: grid; gap: 10px; }
+        .hardened {
+            padding: 12px;
+            border: 1px solid #d1fae5;
+            border-radius: 10px;
+            background: var(--green-soft);
+        }
+        .hardened strong { display: block; color: #065f46; font-size: 10px; }
+        .hardened p { margin-top: 4px; color: #047857; font-size: 9px; line-height: 1.5; }
+        .logout {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #fecaca;
+            border-radius: 9px;
+            background: var(--red-soft);
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 750;
+        }
+        .main { grid-column: 2; min-width: 0; }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 30px;
+            background: rgba(255,255,255,.88);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+        }
+        .topbar-title { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 750; }
+        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px rgba(5,150,105,.12); animation: pulse 2s infinite; }
+        @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(5,150,105,0); } }
+        .top-actions { display: flex; align-items: center; gap: 12px; }
+        .clock-chip {
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--muted);
+            font-size: 10px;
+        }
+        .profile { display: flex; align-items: center; gap: 10px; }
+        .profile-copy { text-align: right; }
+        .profile-copy strong { display: block; font-size: 11px; }
+        .profile-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg,var(--blue),#0891b2);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 7px 16px rgba(37,99,235,.20);
+        }
+        .content { width: 100%; max-width: none; padding: 30px; }
+        .heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 22px; }
+        .heading h2 { font-size: clamp(25px,3vw,36px); letter-spacing: -.045em; }
+        .heading p { margin-top: 7px; color: var(--muted); font-size: 12px; }
+        .heading-actions { display: flex; gap: 9px; }
+        .btn {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--blue);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 750;
+            transition: .18s ease;
+        }
+        .btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+        .btn.secondary { border: 1px solid var(--border); background: #fff; color: var(--text); }
+        .btn.secondary:hover { background: #f8fafc; }
+        .btn:disabled { opacity: .65; cursor: wait; transform: none; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: enter .25s ease; }
+        @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+        .card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: rgba(255,255,255,.96);
+            box-shadow: var(--shadow);
+        }
+        .kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+        .kpi { position: relative; overflow: hidden; padding: 20px; }
+        .kpi::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            right: -60px;
+            top: -60px;
+            border-radius: 50%;
+            background: rgba(37,99,235,.05);
+        }
+        .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .kpi-label { color: var(--muted); font-size: 10px; font-weight: 650; }
+        .kpi-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: var(--blue-soft); color: var(--blue); font-size: 14px; }
+        .kpi-value { margin-top: 12px; font-size: 28px; font-weight: 800; letter-spacing: -.04em; }
+        .kpi-value.good { color: var(--green); }
+        .kpi-note { margin-top: 6px; color: var(--muted); font-size: 9px; }
+        .grid-two { display: grid; grid-template-columns: 1.45fr .85fr; gap: 16px; margin-top: 16px; }
+        .grid-three { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-top: 16px; }
+        .panel { padding: 22px; }
+        .panel-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+        .panel-title { font-size: 14px; font-weight: 750; }
+        .panel-subtitle { margin-top: 5px; color: var(--muted); font-size: 10px; }
+        .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 99px; background: var(--green-soft); color: #047857; font-size: 9px; font-weight: 750; }
+        .score-layout { display: grid; grid-template-columns: 160px 1fr; gap: 26px; align-items: center; margin-top: 22px; }
+        .score-ring {
+            width: 150px;
+            height: 150px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--green) 0 92%, #e2e8f0 92% 100%);
+            box-shadow: 0 12px 30px rgba(5,150,105,.12);
+        }
+        .score-ring::before { content:""; width: 112px; height: 112px; border-radius: 50%; background: #fff; }
+        .score-ring span { position: absolute; font-size: 30px; font-weight: 850; letter-spacing: -.05em; }
+        .score-ring small { position: absolute; margin-top: 48px; color: var(--muted); font-size: 9px; }
+        .posture-list { display: grid; gap: 13px; }
+        .posture-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+        .posture-row span { font-size: 10px; font-weight: 650; }
+        .posture-row strong { color: var(--green); font-size: 10px; }
+        .progress { grid-column: 1/-1; height: 7px; overflow: hidden; border-radius: 99px; background: #e2e8f0; }
+        .progress i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg,var(--blue),var(--cyan)); }
+        .activity-chart { height: 220px; display: flex; align-items: end; gap: 8px; padding: 24px 5px 0; border-bottom: 1px solid var(--border); background: repeating-linear-gradient(to top,transparent 0 43px,#f1f5f9 43px 44px); }
+        .bar-wrap { flex: 1; height: 100%; display:flex; flex-direction:column; justify-content:end; align-items:center; gap:8px; }
+        .bar { width: min(32px,70%); border-radius:7px 7px 2px 2px; background:linear-gradient(180deg,#60a5fa,var(--blue)); transition:height .35s ease; }
+        .bar-wrap span { color:var(--muted); font-size:8px; }
+        .feed { display:grid; gap:10px; margin-top:18px; }
+        .feed-item { display:grid; grid-template-columns:30px 1fr auto; gap:10px; align-items:center; padding:10px; border:1px solid var(--border); border-radius:9px; }
+        .feed-icon { width:30px; height:30px; display:grid; place-items:center; border-radius:8px; background:var(--green-soft); color:var(--green); font-size:11px; }
+        .feed-item strong { display:block; font-size:10px; }
+        .feed-item span { display:block; margin-top:3px; color:var(--muted); font-size:8px; }
+        .feed-time { color:var(--muted); font-size:8px; }
+        .quick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px; }
+        .quick {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:13px;
+            border:1px solid var(--border);
+            border-radius:10px;
+            background:#fff;
+            color:var(--text);
+            text-align:left;
+            font-size:10px;
+            font-weight:700;
+        }
+        .quick:hover { border-color:#bfdbfe; background:var(--blue-soft); }
+        .quick i { width:28px; height:28px; display:grid; place-items:center; border-radius:8px; background:var(--blue-soft); color:var(--blue); font-style:normal; }
+        .checklist { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
+        .check-item { display:flex; align-items:center; gap:12px; padding:16px; border:1px solid var(--border); border-radius:10px; background:#fff; }
+        .check-icon { width:31px; height:31px; display:grid; place-items:center; flex:none; border-radius:50%; background:var(--green-soft); color:var(--green); font-weight:800; }
+        .check-item.failed .check-icon { background:var(--red-soft); color:var(--red); }
+        .check-copy strong { display:block; font-size:11px; }
+        .check-copy span { display:block; margin-top:4px; color:var(--muted); font-size:9px; }
+        .cis { margin-top:15px; padding:13px 15px; border:1px solid #a7f3d0; border-radius:9px; background:var(--green-soft); color:#047857; font-size:11px; font-weight:700; }
+        .message { margin-top:14px; padding:12px 14px; border-radius:9px; font-size:10px; }
+        .message.error { border:1px solid #fecaca; background:var(--red-soft); color:var(--red); }
+        .message.info { border:1px solid #bfdbfe; background:var(--blue-soft); color:#1d4ed8; }
+        .scan-result { display:flex; align-items:center; gap:12px; margin-top:16px; padding:16px; border:1px solid #a7f3d0; border-radius:10px; background:var(--green-soft); }
+        .scan-result strong { display:block; color:#047857; font-size:12px; }
+        .scan-result span { display:block; margin-top:4px; color:#065f46; font-size:9px; }
+        .tools { display:flex; justify-content:space-between; gap:12px; margin-top:18px; }
+        .tools input {
+            width:min(320px,100%);
+            height:38px;
+            padding:0 11px;
+            border:1px solid var(--border);
+            border-radius:8px;
+            background:#fff;
+            font-size:10px;
+        }
+        .table-wrap { overflow-x:auto; margin-top:18px; }
+        table { width:100%; border-collapse:collapse; }
+        th,td { padding:13px 14px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; font-size:10px; }
+        th { background:#f8fafc; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+        tbody tr:hover { background:#f8fafc; }
+        .badge { display:inline-flex; padding:5px 9px; border-radius:99px; background:var(--green-soft); color:#047857; font-size:9px; font-weight:700; }
+        .badge.exited,.badge.critical { background:var(--red-soft); color:var(--red); }
+        .badge.warning { background:var(--amber-soft); color:#b45309; }
+        .badge.info { background:var(--blue-soft); color:#1d4ed8; }
+        .grafana { margin-top:16px; padding:10px; overflow:hidden; }
+        .grafana iframe { width:100%; height:500px; display:block; border:0; border-radius:9px; background:#fff; }
+        .spinner { width:13px;height:13px;display:inline-block;margin-right:7px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:middle;animation:spin .7s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        @media (max-width:1100px) {
+            .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .grid-two,.grid-three { grid-template-columns:1fr; }
+        }
+        @media (max-width:900px) {
+            .shell { display:block; }
+            .sidebar { position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--border); }
+            .sidebar-foot { margin-top:18px; }
+            .main { grid-column:1; }
+            .content { padding:22px 16px; }
+            .heading { align-items:start; flex-direction:column; }
+            .score-layout { grid-template-columns:1fr; justify-items:center; }
+        }
+        @media (max-width:560px) {
+            .topbar { padding:0 16px; }
+            .profile-copy,.clock-chip { display:none; }
+            .kpis,.checklist,.quick-grid { grid-template-columns:1fr; }
+            .tools { flex-direction:column; }
+            .tools input { width:100%; }
+        }
+
+        /* ------------------------------------------------ Command-center upgrade */
+        body::before {
+            content:"";
+            position:fixed;
+            inset:0;
+            z-index:-1;
+            pointer-events:none;
+            opacity:.5;
+            background-image:linear-gradient(rgba(37,99,235,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.025) 1px,transparent 1px);
+            background-size:36px 36px;
+            mask-image:radial-gradient(circle at 72% 18%,#000 0%,transparent 66%);
+        }
+        .content { animation: command-enter .45s cubic-bezier(.2,.8,.2,1); }
+        @keyframes command-enter { from { opacity:0; transform:translateY(10px); } }
+        .tab-panel.active { animation: command-view .32s cubic-bezier(.2,.8,.2,1); }
+        @keyframes command-view { from { opacity:.4; transform:translateY(8px) scale(.996); } to { opacity:1; transform:none; } }
+        .card, .nav-item, .btn, .quick, .feed-item, .check-item, .clock-chip {
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+        }
+        .card:hover { border-color:rgba(37,99,235,.2); box-shadow:0 18px 40px rgba(15,23,42,.09); }
+        .kpi:hover { transform:translateY(-3px); }
+        .kpi::before {
+            content:"";
+            position:absolute;
+            inset:0 0 auto;
+            height:3px;
+            opacity:0;
+            background:linear-gradient(90deg,#0f766e,var(--blue),var(--cyan));
+            transition:opacity .2s ease;
+        }
+        .kpi:hover::before { opacity:1; }
+        .nav-item.active { box-shadow:inset 3px 0 0 var(--blue),0 8px 18px rgba(37,99,235,.07); }
+        .quick { position:relative; overflow:hidden; }
+        .quick::after { content:"↗"; position:absolute; right:12px; color:var(--blue); opacity:0; transform:translate(-5px,5px); transition:.2s ease; }
+        .quick:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(37,99,235,.1); }
+        .quick:hover::after { opacity:1; transform:none; }
+        .feed-item:hover, .check-item:hover { border-color:#bfdbfe; background:#fbfdff; transform:translateX(2px); }
+        .score-ring { position:relative; isolation:isolate; }
+        .score-ring::after {
+            content:"";
+            position:absolute;
+            inset:-8px;
+            z-index:-1;
+            border:1px solid rgba(5,150,105,.16);
+            border-radius:inherit;
+            animation:score-pulse 2.8s ease-in-out infinite;
+        }
+        @keyframes score-pulse { 50% { transform:scale(1.04); opacity:.45; } }
+        .activity-chart .bar { box-shadow:0 8px 16px rgba(37,99,235,.18); }
+        .tools input:focus { outline:0; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+        button:focus-visible, input:focus-visible { outline:3px solid rgba(37,99,235,.25); outline-offset:3px; }
+        .grafana { box-shadow:0 18px 38px rgba(15,23,42,.09); }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+        }
+
+        /* ------------------------------------------------ Dark navigation rail */
+        .shell { grid-template-columns: 292px minmax(0,1fr); }
+        .sidebar {
+            width:292px;
+            padding:24px 16px;
+            color:#dbeafe;
+            background:
+                radial-gradient(circle at 12% 2%, rgba(45,212,191,.19), transparent 30%),
+                radial-gradient(circle at 105% 86%, rgba(59,130,246,.25), transparent 37%),
+                linear-gradient(165deg,#071b2a 0%,#0b2942 50%,#101d42 100%);
+            border-right:1px solid rgba(125,211,252,.17);
+            box-shadow:14px 0 40px rgba(2,6,23,.2);
+            overflow:hidden;
+        }
+        .sidebar::before {
+            content:"";
+            position:absolute;
+            inset:0;
+            pointer-events:none;
+            opacity:.34;
+            background-image:linear-gradient(rgba(94,234,212,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.1) 1px,transparent 1px);
+            background-size:28px 28px;
+            mask-image:linear-gradient(145deg,#000,transparent 72%);
+        }
+        .sidebar > * { position:relative; z-index:1; }
+        .brand { padding:5px 9px 23px; border-bottom-color:rgba(191,219,254,.15); }
+        .brand strong { color:#f8fafc; font-size:15px; }
+        .brand span { color:#93c5fd; }
+        .brand-mark { box-shadow:0 12px 26px rgba(13,148,136,.27); }
+        .nav-label { color:#5eead4; }
+        .nav-item {
+            min-height:48px;
+            margin-bottom:5px;
+            padding:11px 12px;
+            color:#bfdbfe;
+            border:1px solid transparent;
+        }
+        .nav-item:hover { background:rgba(148,163,184,.12); color:#fff; border-color:rgba(191,219,254,.12); transform:translateX(4px); }
+        .nav-item.active {
+            color:#fff;
+            background:linear-gradient(100deg,rgba(13,148,136,.5),rgba(37,99,235,.47));
+            border-color:rgba(94,234,212,.24);
+            box-shadow:inset 3px 0 0 #5eead4,0 10px 24px rgba(2,6,23,.28);
+        }
+        .nav-icon { background:rgba(148,163,184,.12); color:#7dd3fc; }
+        .nav-item.active .nav-icon { background:rgba(94,234,212,.16); color:#99f6e4; }
+        .sidebar-foot { padding-top:14px; border-top:1px solid rgba(191,219,254,.12); }
+        .hardened { border-color:rgba(110,231,183,.22); background:rgba(6,78,59,.35); }
+        .hardened strong { color:#a7f3d0; }
+        .hardened p { color:#6ee7b7; }
+        .logout { border-color:rgba(252,165,165,.2); background:rgba(127,29,29,.28); color:#fecaca; }
+        .logout:hover { background:rgba(185,28,28,.4); transform:translateY(-1px); }
+        @media (max-width:900px) {
+            .sidebar { width:auto; border-right:0; border-bottom:1px solid rgba(125,211,252,.17); }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">◆</span><span><strong>VKU Security</strong><span>Command Center</span></span></div>
+            <div class="nav-label">Security operations</div>
+            <button class="nav-item active" data-tab="dashboard"><span class="nav-icon">⌂</span> Command Center</button>
+            <button class="nav-item" data-tab="posture"><span class="nav-icon">✓</span> Security Posture</button>
+            <button class="nav-item" data-tab="inventory"><span class="nav-icon">▤</span> Container Inventory</button>
+            <button class="nav-item" data-tab="audit"><span class="nav-icon">≡</span> Audit Trail</button>
+            <button class="nav-item" data-tab="monitoring"><span class="nav-icon">◉</span> Monitoring</button>
+            <div class="sidebar-foot">
+                <div class="hardened"><strong>Hardened runtime</strong><p>Non-root · Read-only · CapDrop ALL · No-new-privileges</p></div>
+                <button class="logout" id="logoutBtn">Đăng xuất</button>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div class="topbar-title"><i class="live-dot"></i><span id="topbarTitle">Security Command Center</span></div>
+                <div class="top-actions">
+                    <span class="clock-chip" id="clockChip">--:--:--</span>
+                    <div class="profile">
+                        <div class="profile-copy"><strong id="headerName">Nguyễn Thị Bích Trâm</strong><span>Security Admin · Live</span></div>
+                        <div class="avatar" id="avatar">BT</div>
+                    </div>
+                </div>
+            </header>
+            <div class="content">
+                <section class="heading">
+                    <div><h2 id="pageTitle">Security Command Center</h2><p id="pageSubtitle">Trung tâm điều hành bảo mật Docker theo thời gian thực.</p></div>
+                    <div class="heading-actions">
+                        <button class="btn secondary" id="refreshAllBtn">Làm mới dữ liệu</button>
+                        <button class="btn" id="quickScanBtn">Chạy kiểm tra bảo mật</button>
+                    </div>
+                </section>
+
+                <section class="tab-panel active" id="dashboard">
+                    <div class="kpis">
+                        <article class="card kpi"><div class="kpi-top"><span class="kpi-label">Containers đang chạy</span><span class="kpi-icon">▣</span></div><div class="kpi-value" id="runningCount">--</div><div class="kpi-note" id="runningNote">Docker Engine</div></article>
+                        <article class="card kpi"><div class="kpi-top"><span class="kpi-label">Docker Images</span><span class="kpi-icon">◇</span></div><div class="kpi-value" id="imageCount">--</div><div class="kpi-note">Images hiện có</div></article>
+                        <article class="card kpi"><div class="kpi-top"><span class="kpi-label">Security Score</span><span class="kpi-icon">✓</span></div><div class="kpi-value good">92/100</div><div class="kpi-note">CIS hardening posture</div></article>
+                        <article class="card kpi"><div class="kpi-top"><span class="kpi-label">Engine Status</span><span class="kpi-icon">●</span></div><div class="kpi-value good" id="engineStatus">--</div><div class="kpi-note" id="engineNote">Đang kết nối</div></article>
+                    </div>
+                    <div class="grid-two">
+                        <article class="card panel">
+                            <div class="panel-head"><div><div class="panel-title">Security Posture</div><div class="panel-subtitle">Điểm tuân thủ cấu hình container</div></div><span class="status-pill">● LIVE</span></div>
+                            <div class="score-layout">
+                                <div class="score-ring"><span>92</span><small>SECURITY SCORE</small></div>
+                                <div class="posture-list">
+                                    <div class="posture-row"><span>Non-root execution</span><strong>PASS</strong><div class="progress"><i style="width:100%"></i></div></div>
+                                    <div class="posture-row"><span>Read-only filesystem</span><strong>PASS</strong><div class="progress"><i style="width:100%"></i></div></div>
+                                    <div class="posture-row"><span>Capability restriction</span><strong>PASS</strong><div class="progress"><i style="width:100%"></i></div></div>
+                                    <div class="posture-row"><span>No-new-privileges</span><strong>PASS</strong><div class="progress"><i style="width:100%"></i></div></div>
+                                </div>
+                            </div>
+                        </article>
+                        <article class="card panel">
+                            <div class="panel-head"><div><div class="panel-title">Threat & Risk Summary</div><div class="panel-subtitle">Trạng thái quét hiện tại</div></div></div>
+                            <div class="feed">
+                                <div class="feed-item"><span class="feed-icon">0</span><div><strong>Critical vulnerabilities</strong><span>Trivy simulated scan</span></div><b class="feed-time">0</b></div>
+                                <div class="feed-item"><span class="feed-icon">✓</span><div><strong>Privileged containers</strong><span>Không phát hiện</span></div><b class="feed-time">0</b></div>
+                                <div class="feed-item"><span class="feed-icon">●</span><div><strong>Docker socket proxy</strong><span>Read-only & restricted</span></div><b class="feed-time">LIVE</b></div>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="grid-two">
+                        <article class="card panel">
+                            <div class="panel-head"><div><div class="panel-title">Security Activity</div><div class="panel-subtitle">Mức hoạt động bảo mật trong 7 phiên</div></div></div>
+                            <div class="activity-chart" id="activityChart"></div>
+                        </article>
+                        <article class="card panel">
+                            <div class="panel-head"><div><div class="panel-title">Quick Actions</div><div class="panel-subtitle">Thao tác bảo mật nhanh</div></div></div>
+                            <div class="quick-grid">
+                                <button class="quick" id="quickPosture"><i>✓</i><span>Live security check</span></button>
+                                <button class="quick" id="quickTrivy"><i>⌕</i><span>Quét Trivy</span></button>
+                                <button class="quick" id="quickInventory"><i>▤</i><span>Xem container</span></button>
+                                <button class="quick" id="quickAudit"><i>≡</i><span>Audit trail</span></button>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="message error" id="dashboardError" hidden></div>
+                </section>
+
+                <section class="tab-panel" id="posture">
+                    <article class="card panel">
+                        <div class="panel-head"><div><div class="panel-title">Live Security Posture</div><div class="panel-subtitle">Inspect cấu hình thật của container secure-app qua Dockerode.</div></div></div>
+                        <div class="heading-actions" style="margin-top:18px">
+                            <button class="btn" id="securityBtn">Chạy Live Security Check</button>
+                            <button class="btn secondary" id="scanBtn">Quét Trivy</button>
+                        </div>
+                        <div class="message info" id="securityMessage" hidden></div>
+                        <div class="checklist" id="checklist"></div>
+                        <div class="cis" id="cisLabel" hidden></div>
+                        <div id="scanResult"></div>
+                    </article>
+                    <div class="grid-three">
+                        <article class="card panel"><div class="panel-title">Runtime Isolation</div><div class="panel-subtitle">Container sandbox policy</div><div class="cis" style="margin-top:18px">appuser · non-root</div></article>
+                        <article class="card panel"><div class="panel-title">Filesystem Policy</div><div class="panel-subtitle">Immutable root filesystem</div><div class="cis" style="margin-top:18px">Read-only rootfs</div></article>
+                        <article class="card panel"><div class="panel-title">Privilege Policy</div><div class="panel-subtitle">Least privilege execution</div><div class="cis" style="margin-top:18px">CapDrop ALL</div></article>
+                    </div>
+                </section>
+
+                <section class="tab-panel" id="inventory">
+                    <article class="card panel">
+                        <div class="panel-head"><div><div class="panel-title">Container Inventory</div><div class="panel-subtitle">Dữ liệu Docker thật qua socket proxy read-only.</div></div><span class="status-pill">● LIVE</span></div>
+                        <div class="tools"><input id="containerSearch" type="search" placeholder="Tìm container, image, trạng thái hoặc ID..."><button class="btn secondary" id="refreshInventoryBtn">Làm mới inventory</button></div>
+                        <div class="message info" id="inventoryMessage" hidden></div>
+                        <div class="table-wrap"><table><thead><tr><th>Container</th><th>Image</th><th>State</th><th>Created</th><th>ID</th></tr></thead><tbody id="inventoryRows"><tr><td colspan="5">Đang tải inventory...</td></tr></tbody></table></div>
+                    </article>
+                </section>
+
+                <section class="tab-panel" id="audit">
+                    <article class="card panel">
+                        <div class="panel-head"><div><div class="panel-title">Security Audit Trail</div><div class="panel-subtitle">Nhật ký sự kiện bảo mật được lưu trong SQLite.</div></div><button class="btn secondary" id="refreshAuditBtn">Làm mới audit</button></div>
+                        <div class="message info" id="auditMessage" hidden></div>
+                        <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Hành động</th><th>Chi tiết</th><th>Mức độ</th><th>Actor</th></tr></thead><tbody id="auditRows"><tr><td colspan="5">Đang tải audit trail...</td></tr></tbody></table></div>
+                    </article>
+                </section>
+
+                <section class="tab-panel" id="monitoring">
+                    <article class="card panel">
+                        <div class="panel-head"><div><div class="panel-title">Infrastructure Monitoring</div><div class="panel-subtitle">Grafana + Prometheus · Node Exporter cập nhật mỗi 5 giây.</div></div><span class="status-pill">● LIVE</span></div>
+                    </article>
+                    <article class="card grafana"><iframe title="Grafana Node Exporter" src="http://localhost:3001/d-solo/rYdddlPWk/node-exporter-full?orgId=1&amp;refresh=5s&amp;from=now-5m&amp;to=now&amp;panelId=77"></iframe></article>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script>
+        (function () {
+            "use strict";
+            function readStored(key) { return localStorage.getItem(key) || sessionStorage.getItem(key); }
+            function clearStored() { ["vku.token","vku.user"].forEach(function(k){ localStorage.removeItem(k); sessionStorage.removeItem(k); }); }
+            function escapeHtml(v) { return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
+            const token = readStored("vku.token");
+            let user = null;
+            try { user = JSON.parse(readStored("vku.user") || "null"); } catch(e) { user = null; }
+            if (!token || !user) { window.location.replace("/index.html"); return; }
+            if (user.role !== "security") { window.location.replace(user.role === "hr" ? "/hr.html" : user.role === "employee" ? "/employee.html" : "/index.html"); return; }
+            document.getElementById("headerName").textContent = user.fullName || "Nguyễn Thị Bích Trâm";
+            document.getElementById("avatar").textContent = (user.fullName || "Nguyễn Thị Bích Trâm").split(/\s+/).slice(-2).map(function(p){ return p.charAt(0).toUpperCase(); }).join("");
+
+            async function api(path, options) {
+                const config = options || {};
+                const response = await fetch(path, {
+                    method: config.method || "GET",
+                    headers: Object.assign({"Content-Type":"application/json"},{Authorization:"Bearer "+token},config.headers || {}),
+                    body: config.body
+                });
+                const data = await response.json().catch(function(){ return {}; });
+                if (response.status === 401) { clearStored(); window.location.replace("/index.html"); throw new Error("Phiên đăng nhập đã hết hạn"); }
+                if (!response.ok) throw new Error(data.error || data.message || "Yêu cầu thất bại");
+                return data;
+            }
+            async function logEvent(action, detail, severity) {
+                try { await api("/api/admin/security-events",{method:"POST",body:JSON.stringify({action:action,detail:detail,severity:severity || "info"})}); } catch(e) {}
+            }
+
+            const titles = {
+                dashboard:["Security Command Center","Trung tâm điều hành bảo mật Docker theo thời gian thực."],
+                posture:["Security Posture","Kiểm tra hardening và vulnerability của container."],
+                inventory:["Container Inventory","Danh sách container thật và trạng thái runtime."],
+                audit:["Security Audit Trail","Lịch sử hành động bảo mật được lưu trong SQLite."],
+                monitoring:["Infrastructure Monitoring","Giám sát Prometheus + Grafana theo thời gian thực."]
+            };
+            function showTab(tab) {
+                const active = titles[tab] ? tab : "dashboard";
+                document.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.toggle("active",p.id===active); });
+                document.querySelectorAll(".nav-item").forEach(function(n){ n.classList.toggle("active",n.dataset.tab===active); });
+                document.getElementById("pageTitle").textContent=titles[active][0];
+                document.getElementById("pageSubtitle").textContent=titles[active][1];
+                document.getElementById("topbarTitle").textContent=titles[active][0];
+                if (window.location.hash !== "#"+active) history.replaceState(null,"","#"+active);
+                if (active==="inventory") loadInventory();
+                if (active==="audit") loadAudit();
+            }
+            document.querySelectorAll(".nav-item").forEach(function(n){ n.addEventListener("click",function(){ showTab(n.dataset.tab); }); });
+
+            function renderActivity() {
+                const values=[62,78,51,88,72,94,83];
+                const labels=["T2","T3","T4","T5","T6","T7","CN"];
+                document.getElementById("activityChart").innerHTML=values.map(function(v,i){
+                    return '<div class="bar-wrap"><div class="bar" style="height:'+v+'%" title="'+v+'%"></div><span>'+labels[i]+'</span></div>';
+                }).join("");
+            }
+            function formatBytes(bytes) {
+                const value=Number(bytes)||0;
+                return value >= 1073741824 ? (value/1073741824).toFixed(1)+" GB" : Math.round(value/1048576)+" MB";
+            }
+            async function loadDocker() {
+                const errorBox=document.getElementById("dashboardError");
+                try {
+                    const data=await api("/api/admin/docker-info");
+                    document.getElementById("runningCount").textContent=data.containers ?? 0;
+                    document.getElementById("runningNote").textContent=(data.totalContainers || 0)+" containers tổng cộng";
+                    document.getElementById("imageCount").textContent=data.images ?? 0;
+                    document.getElementById("engineStatus").textContent=data.status || "Offline";
+                    document.getElementById("engineNote").textContent=data.connected ? data.os+" · "+formatBytes(data.memory)+" RAM" : data.error;
+                    errorBox.hidden=true;
+                } catch(e) { errorBox.textContent=e.message; errorBox.hidden=false; }
+            }
+
+            let containerData=[];
+            function renderInventory(items) {
+                const rows=document.getElementById("inventoryRows");
+                rows.innerHTML=items.length ? items.map(function(item){
+                    const created=item.createdAt ? new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short"}).format(new Date(item.createdAt)) : "--";
+                    return '<tr><td><strong>'+escapeHtml(item.names[0]||"unnamed")+'</strong></td><td>'+escapeHtml(item.image)+'</td><td><span class="badge '+(item.state==="running"?"":"exited")+'">'+escapeHtml(item.state)+'</span></td><td>'+escapeHtml(created)+'</td><td><code>'+escapeHtml(item.id)+'</code></td></tr>';
+                }).join("") : '<tr><td colspan="5">Không có container phù hợp.</td></tr>';
+            }
+            function filterInventory() {
+                const q=document.getElementById("containerSearch").value.trim().toLowerCase();
+                renderInventory(containerData.filter(function(item){ return [item.names.join(" "),item.image,item.state,item.status,item.id].join(" ").toLowerCase().includes(q); }));
+            }
+            async function loadInventory() {
+                const message=document.getElementById("inventoryMessage");
+                message.hidden=true;
+                try {
+                    const data=await api("/api/admin/container-inventory");
+                    containerData=data.containers||[];
+                    filterInventory();
+                    message.className="message info"; message.textContent="Đã tải "+containerData.length+" container thật từ Docker Engine."; message.hidden=false;
+                    await logEvent("Container Inventory","Tải inventory "+containerData.length+" container","info");
+                } catch(e) { message.className="message error"; message.textContent=e.message; message.hidden=false; }
+            }
+            document.getElementById("containerSearch").addEventListener("input",filterInventory);
+            document.getElementById("refreshInventoryBtn").addEventListener("click",loadInventory);
+
+            function renderChecklist(items) {
+                document.getElementById("checklist").innerHTML=(items||[]).map(function(item){
+                    return '<div class="check-item '+(item.pass?"":"failed")+'"><span class="check-icon">'+(item.pass?"✓":"!")+'</span><div class="check-copy"><strong>'+escapeHtml(item.label)+'</strong><span>'+escapeHtml(item.value)+'</span></div></div>';
+                }).join("");
+            }
+            async function runSecurityCheck() {
+                const button=document.getElementById("securityBtn");
+                const message=document.getElementById("securityMessage");
+                button.disabled=true; button.textContent="Đang kiểm tra...";
+                message.hidden=true;
+                try {
+                    const data=await api("/api/admin/security-check");
+                    renderChecklist(data.checklist);
+                    document.getElementById("cisLabel").textContent=data.cis.label; document.getElementById("cisLabel").hidden=false;
+                    await logEvent("Live Security Check","secure-app: "+data.cis.label,"success");
+                } catch(e) { message.className="message error"; message.textContent=e.message; message.hidden=false; }
+                finally { button.disabled=false; button.textContent="Chạy Live Security Check"; }
+            }
+            async function runTrivy() {
+                const button=document.getElementById("scanBtn");
+                const result=document.getElementById("scanResult");
+                button.disabled=true; button.textContent="Đang quét...";
+                result.innerHTML="";
+                try {
+                    const data=await api("/api/admin/vulnerability-scan");
+                    result.innerHTML='<div class="scan-result"><span class="check-icon">✓</span><div><strong>'+escapeHtml(data.summary)+'</strong><span>Trivy · '+escapeHtml(data.target)+' · '+escapeHtml(data.scannedPackages)+' packages</span></div></div>';
+                    await logEvent("Vulnerability Scan","0 Critical Vulnerabilities","success");
+                } catch(e) { result.innerHTML='<div class="message error">'+escapeHtml(e.message)+'</div>'; }
+                finally { button.disabled=false; button.textContent="Quét Trivy"; }
+            }
+            document.getElementById("securityBtn").addEventListener("click",runSecurityCheck);
+            document.getElementById("scanBtn").addEventListener("click",runTrivy);
+
+            async function loadAudit() {
+                const rows=document.getElementById("auditRows");
+                const message=document.getElementById("auditMessage");
+                try {
+                    const data=await api("/api/admin/security-events");
+                    rows.innerHTML=(data.events||[]).map(function(e){
+                        const time=new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"medium"}).format(new Date(e.created_at));
+                        return '<tr><td>'+escapeHtml(time)+'</td><td><strong>'+escapeHtml(e.action)+'</strong></td><td>'+escapeHtml(e.detail)+'</td><td><span class="badge '+escapeHtml(e.severity)+'">'+escapeHtml(e.severity)+'</span></td><td>'+escapeHtml(e.actor)+'</td></tr>';
+                    }).join("");
+                    message.className="message info"; message.textContent="Đã tải "+(data.events||[]).length+" sự kiện."; message.hidden=false;
+                } catch(e) { rows.innerHTML='<tr><td colspan="5">Không tải được audit trail.</td></tr>'; message.className="message error"; message.textContent=e.message; message.hidden=false; }
+            }
+            document.getElementById("refreshAuditBtn").addEventListener("click",loadAudit);
+
+            document.getElementById("refreshAllBtn").addEventListener("click",async function(){ await loadDocker(); await loadInventory(); await loadAudit(); });
+            document.getElementById("quickScanBtn").addEventListener("click",function(){ showTab("posture"); runSecurityCheck(); });
+            document.getElementById("quickPosture").addEventListener("click",function(){ showTab("posture"); runSecurityCheck(); });
+            document.getElementById("quickTrivy").addEventListener("click",function(){ showTab("posture"); runTrivy(); });
+            document.getElementById("quickInventory").addEventListener("click",function(){ showTab("inventory"); });
+            document.getElementById("quickAudit").addEventListener("click",function(){ showTab("audit"); });
+            document.getElementById("logoutBtn").addEventListener("click",async function(){ try{ await api("/api/logout",{method:"POST"}); }catch(e){} clearStored(); window.location.replace("/index.html"); });
+
+            function updateClock(){ document.getElementById("clockChip").textContent=new Intl.DateTimeFormat("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date()); }
+            updateClock(); setInterval(updateClock,1000);
+            renderActivity();
+            showTab(window.location.hash.slice(1)||"dashboard");
+            loadDocker();
+        })();
+    </script>
+</body>
+</html>

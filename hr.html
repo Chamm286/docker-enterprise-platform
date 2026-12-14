@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý nhân sự | VKU Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #fff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --blue: #2563eb;
+            --blue-soft: #eff6ff;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --red: #dc2626;
+            --radius: 12px;
+            --shadow: 0 8px 24px rgba(15, 23, 42, .07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        button { font: inherit; }
+        .shell { min-height: 100vh; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 4px 8px 22px;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+            font-weight: 800;
+        }
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--blue), #0891b2);
+            color: #fff;
+        }
+        .nav-label {
+            margin: 22px 10px 8px;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .nav-item.active { background: var(--blue-soft); color: var(--blue); }
+        .sidebar-foot { margin-top: auto; }
+        .logout {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #fecaca;
+            border-radius: 9px;
+            background: #fef2f2;
+            color: var(--red);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .main { grid-column: 2; min-width: 0; }
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            background: rgba(255,255,255,.92);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+        .topbar h1 { font-size: 15px; }
+        .profile { display: flex; align-items: center; gap: 10px; }
+        .profile-copy { text-align: right; }
+        .profile-copy strong { display: block; font-size: 12px; }
+        .profile-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+        .avatar {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--blue);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .content { width: 100%; max-width: none; margin: 0 auto; padding: 30px; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .heading { margin-bottom: 24px; }
+        .heading h2 { font-size: clamp(25px, 3vw, 34px); letter-spacing: -.04em; }
+        .heading p { margin-top: 7px; color: var(--muted); font-size: 13px; }
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+        .card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+        .kpi { padding: 20px; }
+        .kpi-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+        .kpi-value { margin-top: 10px; font-size: 29px; font-weight: 800; letter-spacing: -.04em; }
+        .kpi-note { margin-top: 6px; color: var(--muted); font-size: 10px; }
+        .analytics { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; margin-bottom: 18px; }
+        .insights { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+        .panel { padding: 22px; }
+        .panel-title { font-size: 15px; font-weight: 750; }
+        .panel-subtitle { margin-top: 5px; color: var(--muted); font-size: 11px; }
+        .chart {
+            height: 210px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            gap: 12px;
+            margin-top: 20px;
+            padding: 16px 10px 0;
+            border-bottom: 1px solid var(--border);
+            background: repeating-linear-gradient(to top, transparent 0 39px, #f1f5f9 39px 40px);
+        }
+        .bar-wrap { height: 100%; flex: 1; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 8px; }
+        .bar { width: min(34px, 65%); border-radius: 7px 7px 2px 2px; background: linear-gradient(180deg, #60a5fa, var(--blue)); }
+        .bar-label { color: var(--muted); font-size: 10px; }
+        .department-list { display: grid; gap: 13px; margin-top: 20px; }
+        .department-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+        .department-row span { font-size: 11px; font-weight: 600; }
+        .department-row strong { font-size: 11px; }
+        .progress { grid-column: 1 / -1; height: 7px; overflow: hidden; border-radius: 99px; background: #e2e8f0; }
+        .progress > i { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+        .status-layout { display: grid; grid-template-columns: 130px 1fr; gap: 22px; align-items: center; margin-top: 18px; }
+        .status-donut {
+            width: 130px;
+            height: 130px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--green) 0 75%, #2563eb 75% 90%, #d97706 90% 100%);
+        }
+        .status-donut::before {
+            content: "";
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: #fff;
+        }
+        .status-legend { display: grid; gap: 11px; }
+        .status-legend-row { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
+        .status-legend-row span { display: flex; align-items: center; gap: 7px; color: var(--muted); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+        .status-dot.remote { background: var(--blue); }
+        .status-dot.leave { background: var(--amber); }
+        .top-list { display: grid; gap: 10px; margin-top: 18px; }
+        .top-person {
+            display: grid;
+            grid-template-columns: 30px 1fr auto;
+            gap: 10px;
+            align-items: center;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+        .rank {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--blue-soft);
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .top-person strong { display: block; font-size: 11px; }
+        .top-person span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+        .top-person b { color: var(--green); font-size: 12px; }
+        .table-panel { padding: 0; overflow: hidden; }
+        .table-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 22px; border-bottom: 1px solid var(--border); }
+        .table-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+        .table-tools input,
+        .table-tools select {
+            height: 36px;
+            padding: 0 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+            font-size: 11px;
+        }
+        .table-tools input { width: 190px; }
+        .management-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin-bottom: 18px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+        .field { display: grid; gap: 6px; }
+        .field label { color: var(--muted); font-size: 10px; font-weight: 700; }
+        .field input,
+        .field select {
+            width: 100%;
+            height: 39px;
+            padding: 0 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+            font-size: 11px;
+        }
+        .form-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+        .primary-btn {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--blue);
+            color: #fff;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .status-select {
+            height: 31px;
+            padding: 0 8px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+            font-size: 10px;
+        }
+        .attendance-table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        .attendance-table th,
+        .attendance-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 11px; }
+        .attendance-table th { background: #f8fafc; color: var(--muted); }
+        .account-card { display: grid; grid-template-columns: 95px 1fr; gap: 22px; align-items: center; }
+        .account-avatar {
+            width: 95px;
+            height: 95px;
+            display: grid;
+            place-items: center;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--blue), #0891b2);
+            color: #fff;
+            font-size: 28px;
+            font-weight: 800;
+        }
+        .account-info h3 { font-size: 20px; }
+        .account-info p { margin-top: 6px; color: var(--muted); font-size: 12px; }
+        .account-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .account-tags span { padding: 6px 9px; border-radius: 99px; background: var(--green-soft); color: #047857; font-size: 10px; font-weight: 700; }
+        .export-btn {
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            background: var(--blue-soft);
+            color: var(--blue);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+        th { background: #f8fafc; color: var(--muted); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
+        td { font-size: 12px; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #f8fafc; }
+        .badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .badge.active { background: var(--green-soft); color: #047857; }
+        .badge.remote { background: var(--blue-soft); color: #1d4ed8; }
+        .badge.leave { background: var(--amber-soft); color: #b45309; }
+        .badge.green { background: var(--green-soft); color: #047857; }
+        .badge.blue { background: var(--blue-soft); color: #1d4ed8; }
+        .badge.amber { background: var(--amber-soft); color: #b45309; }
+        .error { padding: 16px; color: var(--red); background: #fef2f2; border: 1px solid #fecaca; border-radius: 9px; }
+        .feedback { padding: 12px 14px; margin-bottom: 14px; border-radius: 9px; font-size: 11px; }
+        .feedback.success { border: 1px solid #a7f3d0; background: var(--green-soft); color: #047857; }
+        .feedback.error { border: 1px solid #fecaca; background: #fef2f2; color: var(--red); }
+        .loading { color: var(--muted); font-size: 12px; }
+        @media (max-width: 900px) {
+            .shell { display: block; }
+            .sidebar { position: static; width: auto; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+            .sidebar-foot { margin-top: 18px; }
+            .main { grid-column: 1; }
+            .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .analytics { grid-template-columns: 1fr; }
+            .insights { grid-template-columns: 1fr; }
+            .management-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 560px) {
+            .topbar { padding: 0 18px; }
+            .profile-copy { display: none; }
+            .content { padding: 20px 16px; }
+            .kpis { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .account-card { grid-template-columns: 1fr; }
+        }
+
+        /* ------------------------------------------------ HR workspace upgrade */
+        body {
+            background:
+                radial-gradient(circle at 90% -8%, rgba(37,99,235,.13), transparent 30%),
+                radial-gradient(circle at 8% 94%, rgba(5,150,105,.08), transparent 25%),
+                var(--bg);
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(37,99,235,.08) .7px, transparent .7px);
+            background-size: 18px 18px;
+            mask-image: linear-gradient(135deg, #000, transparent 65%);
+            opacity: .38;
+        }
+        .content { animation: hr-page-in .46s cubic-bezier(.2,.8,.2,1); }
+        @keyframes hr-page-in { from { opacity: 0; transform: translateY(10px); } }
+        .tab-panel.active { animation: hr-view-in .34s cubic-bezier(.2,.8,.2,1); }
+        @keyframes hr-view-in { from { opacity: .45; transform: translateY(8px) scale(.996); } to { opacity: 1; transform: none; } }
+        .card, .nav-item, .primary-btn, .export-btn, .logout, .table-tools input, .table-tools select,
+        .field input, .field select, .status-select {
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+        }
+        .card:hover { border-color: rgba(37,99,235,.18); box-shadow: 0 17px 34px rgba(15,23,42,.075); }
+        .kpi { position: relative; overflow: hidden; }
+        .kpi::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), #0891b2);
+            opacity: 0;
+            transition: opacity .2s ease;
+        }
+        .kpi:hover { transform: translateY(-3px); }
+        .kpi:hover::before { opacity: 1; }
+        .nav-item:hover { background: rgba(239,246,255,.8); color: var(--blue); transform: translateX(3px); }
+        .nav-item.active { box-shadow: inset 3px 0 0 var(--blue), 0 6px 14px rgba(37,99,235,.07); }
+        .bar { box-shadow: 0 8px 15px rgba(37,99,235,.16); transition: height .42s ease, filter .2s ease; }
+        .bar:hover { filter: saturate(1.2) brightness(1.07); }
+        .top-person:hover { border-color: #bfdbfe; background: #fbfdff; transform: translateX(2px); }
+        tbody tr { transition: background .16s ease, transform .16s ease; }
+        tbody tr:hover { transform: scale(1.002); }
+        .primary-btn:hover, .export-btn:hover { transform: translateY(-1px); box-shadow: 0 9px 18px rgba(37,99,235,.18); }
+        .field input:focus, .field select:focus, .table-tools input:focus, .table-tools select:focus, .status-select:focus {
+            outline: 0;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+        }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid rgba(37,99,235,.24);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+
+        /* ------------------------------------------------ Dark navigation rail */
+        .shell { grid-template-columns: 292px minmax(0, 1fr); }
+        .sidebar {
+            width: 292px;
+            padding: 24px 16px;
+            color: #dbeafe;
+            background:
+                radial-gradient(circle at 8% 0%, rgba(14,165,233,.2), transparent 31%),
+                radial-gradient(circle at 105% 90%, rgba(99,102,241,.22), transparent 36%),
+                linear-gradient(165deg, #101a38 0%, #172554 52%, #18234c 100%);
+            border-right: 1px solid rgba(147,197,253,.18);
+            box-shadow: 14px 0 38px rgba(15,23,42,.16);
+            overflow: hidden;
+        }
+        .sidebar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: .28;
+            background-image: radial-gradient(rgba(191,219,254,.55) .7px, transparent .7px);
+            background-size: 17px 17px;
+            mask-image: linear-gradient(145deg, #000, transparent 74%);
+        }
+        .sidebar > * { position: relative; z-index: 1; }
+        .brand { color: #f8fafc; padding: 5px 9px 23px; border-bottom-color: rgba(191,219,254,.16); }
+        .brand-mark { box-shadow: 0 10px 22px rgba(8,145,178,.27); }
+        .nav-label { color: #7dd3fc; }
+        .nav-item {
+            position: relative;
+            min-height: 46px;
+            margin-bottom: 5px;
+            padding: 11px 13px;
+            border: 1px solid transparent;
+            color: #bfdbfe;
+            transition: .2s ease;
+        }
+        .nav-item:hover { color: #fff; background: rgba(148,163,184,.12); border-color: rgba(191,219,254,.12); transform: translateX(4px); }
+        .nav-item.active {
+            color: #fff;
+            background: linear-gradient(100deg, rgba(59,130,246,.66), rgba(6,182,212,.3));
+            border-color: rgba(125,211,252,.28);
+            box-shadow: inset 3px 0 0 #67e8f9, 0 10px 22px rgba(2,6,23,.23);
+        }
+        .sidebar-foot { padding-top: 14px; border-top: 1px solid rgba(191,219,254,.12); }
+        .logout { border-color: rgba(252,165,165,.2); background: rgba(127,29,29,.28); color: #fecaca; }
+        .logout:hover { background: rgba(185,28,28,.4); transform: translateY(-1px); }
+        @media (max-width: 900px) {
+            .sidebar { width: auto; border-right: 0; border-bottom: 1px solid rgba(147,197,253,.18); }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">VKU</span><span>Enterprise HR</span></div>
+            <div class="nav-label">Không gian làm việc</div>
+            <button class="nav-item active" type="button" data-view="dashboard">▦ &nbsp; Tổng quan nhân sự</button>
+            <button class="nav-item" type="button" data-view="employees">◉ &nbsp; Quản lý nhân viên</button>
+            <button class="nav-item" type="button" data-view="attendance">⌚ &nbsp; Chấm công & nghỉ phép</button>
+            <button class="nav-item" type="button" data-view="account">◎ &nbsp; Tài khoản HR</button>
+            <div class="sidebar-foot"><button class="logout" id="logoutBtn" type="button">Đăng xuất</button></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <h1 id="topbarTitle">Quản lý nhân sự</h1>
+                <div class="profile">
+                    <div class="profile-copy"><strong id="headerName">Nguyễn Thị Bích Trâm</strong><span>HR Manager</span></div>
+                    <div class="avatar" id="avatar">NT</div>
+                </div>
+            </header>
+            <div class="content">
+                <section class="tab-panel active" id="dashboardPanel">
+                    <section class="heading">
+                        <h2>Tổng quan nhân sự</h2>
+                        <p>Theo dõi nhân viên, tỷ lệ đi làm và cơ cấu phòng ban.</p>
+                    </section>
+                    <div id="pageError" class="error" hidden></div>
+                    <section class="kpis">
+                    <article class="card kpi"><div class="kpi-label">Tổng nhân viên</div><div class="kpi-value" id="totalEmployees">--</div><div class="kpi-note">Dữ liệu từ SQLite</div></article>
+                    <article class="card kpi"><div class="kpi-label">Đang làm việc</div><div class="kpi-value" id="activeEmployees">--</div><div class="kpi-note">Trạng thái active</div></article>
+                    <article class="card kpi"><div class="kpi-label">Remote</div><div class="kpi-value" id="remoteEmployees">--</div><div class="kpi-note">Làm việc từ xa</div></article>
+                    <article class="card kpi"><div class="kpi-label">Nghỉ phép</div><div class="kpi-value" id="leaveEmployees">--</div><div class="kpi-note">Nhân viên nghỉ phép</div></article>
+                    <article class="card kpi"><div class="kpi-label">Có mặt hôm nay</div><div class="kpi-value" id="presentToday">--</div><div class="kpi-note">Active + Remote</div></article>
+                    <article class="card kpi"><div class="kpi-label">Tỷ lệ đi làm TB</div><div class="kpi-value" id="attendanceAverage">--</div><div class="kpi-note">Tỷ lệ giả lập theo tháng</div></article>
+                    <article class="card kpi"><div class="kpi-label">Phòng ban</div><div class="kpi-value" id="departmentCount">--</div><div class="kpi-note">Đơn vị đang hoạt động</div></article>
+                    <article class="card kpi"><div class="kpi-label">Đi làm cao nhất</div><div class="kpi-value" id="topAttendance">--</div><div class="kpi-note" id="topAttendanceName">Nhân viên xuất sắc</div></article>
+                    </section>
+                    <section class="analytics">
+                    <article class="card panel">
+                        <div class="panel-title">Tỷ lệ đi làm 7 ngày</div>
+                        <div class="panel-subtitle">Dữ liệu biểu đồ mô phỏng</div>
+                        <div class="chart" id="attendanceChart"></div>
+                    </article>
+                    <article class="card panel">
+                        <div class="panel-title">Cơ cấu phòng ban</div>
+                        <div class="panel-subtitle">Số nhân viên theo đơn vị</div>
+                        <div class="department-list" id="departmentList"></div>
+                    </article>
+                    </section>
+                    <section class="insights">
+                    <article class="card panel">
+                        <div class="panel-title">Phân bố trạng thái</div>
+                        <div class="panel-subtitle">Tỷ lệ nhân viên theo tình trạng làm việc</div>
+                        <div class="status-layout">
+                            <div class="status-donut" id="statusDonut"></div>
+                            <div class="status-legend">
+                                <div class="status-legend-row"><span><i class="status-dot"></i>Active</span><strong id="statusActive">--</strong></div>
+                                <div class="status-legend-row"><span><i class="status-dot remote"></i>Remote</span><strong id="statusRemote">--</strong></div>
+                                <div class="status-legend-row"><span><i class="status-dot leave"></i>Nghỉ phép</span><strong id="statusLeave">--</strong></div>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="card panel">
+                        <div class="panel-title">Top nhân viên đi làm</div>
+                        <div class="panel-subtitle">Xếp hạng theo tỷ lệ đi làm tháng</div>
+                        <div class="top-list" id="topEmployees"></div>
+                    </article>
+                    </section>
+                </section>
+
+                <section class="tab-panel" id="employeesPanel">
+                    <section class="heading">
+                        <h2>Quản lý nhân viên</h2>
+                        <p>Thêm nhân viên, tìm kiếm, lọc và cập nhật trạng thái làm việc.</p>
+                    </section>
+                    <div id="employeeMessage" class="feedback" hidden></div>
+                    <div class="management-grid">
+                        <article class="card panel">
+                            <div class="panel-title">Thêm nhân viên mới</div>
+                            <div class="panel-subtitle">Tạo hồ sơ nhân sự trong SQLite.</div>
+                            <form id="employeeForm">
+                                <div class="form-grid">
+                                    <div class="field"><label for="fullName">Họ và tên</label><input id="fullName" required></div>
+                                    <div class="field"><label for="employeeCode">Mã nhân viên</label><input id="employeeCode" required></div>
+                                    <div class="field"><label for="department">Phòng ban</label><input id="department" required></div>
+                                    <div class="field"><label for="position">Chức vụ</label><input id="position" required></div>
+                                    <div class="field"><label for="email">Email</label><input id="email" type="email" required></div>
+                                    <div class="field"><label for="attendanceRate">Tỷ lệ đi làm (%)</label><input id="attendanceRate" type="number" min="0" max="100" value="95" required></div>
+                                    <div class="field"><label for="employeeStatus">Trạng thái</label><select id="employeeStatus"><option value="active">Active</option><option value="remote">Remote</option><option value="leave">Nghỉ phép</option></select></div>
+                                </div>
+                                <div class="form-actions"><button class="primary-btn" type="submit">Thêm nhân viên</button></div>
+                            </form>
+                        </article>
+                        <article class="card panel">
+                            <div class="panel-title">Thông tin quản lý</div>
+                            <div class="panel-subtitle">Các thao tác được ghi nhận theo phiên HR.</div>
+                            <div class="top-list">
+                                <div class="top-person"><span class="rank">01</span><div><strong>Thêm hồ sơ</strong><span>Tạo nhân viên mới trong SQLite</span></div></div>
+                                <div class="top-person"><span class="rank">02</span><div><strong>Cập nhật trạng thái</strong><span>Active / Remote / Nghỉ phép</span></div></div>
+                                <div class="top-person"><span class="rank">03</span><div><strong>Xuất dữ liệu</strong><span>Tải CSV theo bộ lọc</span></div></div>
+                            </div>
+                        </article>
+                    </div>
+                    <section class="card table-panel">
+                    <div class="table-head">
+                        <div><div class="panel-title">Danh sách nhân viên</div><div class="panel-subtitle">Hồ sơ nhân sự nội bộ</div></div>
+                        <div class="table-tools">
+                            <input id="employeeSearch" type="search" placeholder="Tìm tên, mã, phòng ban...">
+                            <select id="statusFilter" aria-label="Lọc trạng thái">
+                                <option value="all">Tất cả trạng thái</option>
+                                <option value="active">Active</option>
+                                <option value="remote">Remote</option>
+                                <option value="leave">Nghỉ phép</option>
+                            </select>
+                            <button class="export-btn" id="exportBtn" type="button">Xuất CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Nhân viên</th><th>Mã NV</th><th>Phòng ban</th><th>Chức vụ</th><th>Email</th><th>Trạng thái</th><th>Tỷ lệ đi làm</th><th>Thao tác</th></tr></thead>
+                            <tbody id="employeeRows"><tr><td colspan="8" class="loading">Đang tải dữ liệu...</td></tr></tbody>
+                        </table>
+                    </div>
+                    </section>
+                </section>
+
+                <section class="tab-panel" id="attendancePanel">
+                    <section class="heading">
+                        <h2>Chấm công & nghỉ phép</h2>
+                        <p>Theo dõi trạng thái nhân viên và tỷ lệ đi làm theo phòng ban.</p>
+                    </section>
+                    <section class="analytics">
+                        <article class="card panel">
+                            <div class="panel-title">Tỷ lệ đi làm 7 ngày</div>
+                            <div class="panel-subtitle">Dữ liệu thống kê mô phỏng</div>
+                            <div class="chart" id="attendanceChartSecondary"></div>
+                        </article>
+                        <article class="card panel">
+                            <div class="panel-title">Tình trạng nhân viên</div>
+                            <div class="panel-subtitle">Trạng thái hiện tại theo hồ sơ nhân sự</div>
+                            <table class="attendance-table">
+                                <thead><tr><th>Trạng thái</th><th>Số lượng</th><th>Tỷ lệ</th></tr></thead>
+                                <tbody id="attendanceSummary"></tbody>
+                            </table>
+                        </article>
+                    </section>
+                </section>
+
+                <section class="tab-panel" id="accountPanel">
+                    <section class="heading">
+                        <h2>Tài khoản HR</h2>
+                        <p>Thông tin phiên quản lý nhân sự và mức truy cập.</p>
+                    </section>
+                    <article class="card panel account-card">
+                        <div class="account-avatar" id="accountAvatar">NT</div>
+                        <div class="account-info">
+                            <h3 id="accountName">Nguyễn Thị Bích Trâm</h3>
+                            <p id="accountTitle">HR Manager · Phiên quản trị nhân sự</p>
+                            <div class="account-tags"><span>Quản lý nhân viên</span><span>Cập nhật trạng thái</span><span>Xuất CSV</span><span>Protected session</span></div>
+                        </div>
+                    </article>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script>
+        (function () {
+            "use strict";
+
+            function readStored(key) {
+                return localStorage.getItem(key) || sessionStorage.getItem(key);
+            }
+            function clearStored() {
+                ["vku.token", "vku.user"].forEach(function (key) {
+                    localStorage.removeItem(key);
+                    sessionStorage.removeItem(key);
+                });
+            }
+            function escapeHtml(value) {
+                return String(value == null ? "" : value)
+                    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            }
+
+            const token = readStored("vku.token");
+            let employeeData = [];
+            let user = null;
+            try { user = JSON.parse(readStored("vku.user") || "null"); } catch (error) { user = null; }
+            if (!token || !user) {
+                window.location.replace("/index.html");
+                return;
+            }
+            if (user.role !== "hr") {
+                const redirects = { employee: "/employee.html", security: "/security.html" };
+                window.location.replace(redirects[user.role] || "/index.html");
+                return;
+            }
+
+            document.getElementById("headerName").textContent = user.fullName || "Nguyễn Thị Bích Trâm";
+            document.getElementById("avatar").textContent = (user.fullName || "Nguyễn Thị Bích Trâm")
+                .split(/\s+/).slice(-2).map(function (part) { return part.charAt(0).toUpperCase(); }).join("");
+
+            async function api(path, options) {
+                const config = options || {};
+                const response = await fetch(path, {
+                    method: config.method || "GET",
+                    headers: Object.assign(
+                        { "Content-Type": "application/json" },
+                        { Authorization: "Bearer " + token },
+                        config.headers || {}
+                    ),
+                    body: config.body
+                });
+                const data = await response.json().catch(function () { return {}; });
+                if (response.status === 401) {
+                    clearStored();
+                    window.location.replace("/index.html");
+                    throw new Error("Phiên đăng nhập đã hết hạn");
+                }
+                if (!response.ok) throw new Error(data.error || "Không thể tải dữ liệu");
+                return data;
+            }
+
+            function renderChart(targetId, trend) {
+                const chart = document.getElementById(targetId);
+                chart.innerHTML = (trend || []).map(function (item) {
+                    return '<div class="bar-wrap"><div class="bar" style="height:' + item.value + '%" title="' +
+                        item.value + '%"></div><span class="bar-label">' + escapeHtml(item.label) + '</span></div>';
+                }).join("");
+            }
+
+            function renderDepartments(departments) {
+                const list = document.getElementById("departmentList");
+                const max = Math.max.apply(null, (departments || []).map(function (item) { return item.count; }).concat([1]));
+                list.innerHTML = (departments || []).map(function (item) {
+                    const width = Math.round(item.count / max * 100);
+                    return '<div class="department-row"><span>' + escapeHtml(item.name) + '</span><strong>' +
+                        item.count + '</strong><div class="progress"><i style="width:' + width + '%"></i></div></div>';
+                }).join("");
+            }
+
+            function renderEmployees(employees) {
+                const rows = document.getElementById("employeeRows");
+                rows.innerHTML = (employees || []).map(function (item) {
+                    const status = item.status || "active";
+                    return '<tr data-id="' + item.id + '"><td><strong>' + escapeHtml(item.full_name) + '</strong></td><td>' +
+                        escapeHtml(item.employee_code) + '</td><td>' + escapeHtml(item.department) +
+                        '</td><td>' + escapeHtml(item.position) + '</td><td>' + escapeHtml(item.email) +
+                        '</td><td><span class="badge ' + status + '">' + (status === "remote" ? "Remote" : status === "leave" ? "Nghỉ phép" : "Active") +
+                        '</span></td><td><strong>' + item.attendance_rate + '%</strong></td>' +
+                        '<td><select class="status-select" aria-label="Cập nhật trạng thái">' +
+                        '<option value="active"' + (status === "active" ? " selected" : "") + '>Active</option>' +
+                        '<option value="remote"' + (status === "remote" ? " selected" : "") + '>Remote</option>' +
+                        '<option value="leave"' + (status === "leave" ? " selected" : "") + '>Nghỉ phép</option>' +
+                        '</select></td></tr>';
+                }).join("");
+            }
+
+            function showView(view) {
+                const validViews = ["dashboard", "employees", "attendance", "account"];
+                const activeView = validViews.includes(view) ? view : "dashboard";
+                const panelMap = {
+                    dashboard: "dashboardPanel",
+                    employees: "employeesPanel",
+                    attendance: "attendancePanel",
+                    account: "accountPanel"
+                };
+                document.querySelectorAll(".tab-panel").forEach(function (panel) {
+                    panel.classList.toggle("active", panel.id === panelMap[activeView]);
+                });
+                document.querySelectorAll(".nav-item[data-view]").forEach(function (item) {
+                    item.classList.toggle("active", item.dataset.view === activeView);
+                });
+                document.getElementById("topbarTitle").textContent = {
+                    dashboard: "Tổng quan nhân sự",
+                    employees: "Quản lý nhân viên",
+                    attendance: "Chấm công & nghỉ phép",
+                    account: "Tài khoản HR"
+                }[activeView];
+                if (window.location.hash !== "#" + activeView) {
+                    history.replaceState(null, "", "#" + activeView);
+                }
+
+            }
+
+            function showEmployeeMessage(text, success) {
+                const message = document.getElementById("employeeMessage");
+                message.textContent = text;
+                message.className = "feedback " + (success ? "success" : "error");
+                message.hidden = false;
+            }
+
+            document.querySelectorAll(".nav-item[data-view]").forEach(function (item) {
+                item.addEventListener("click", function () {
+                    showView(item.dataset.view);
+                });
+            });
+
+            function getFilteredEmployees() {
+                const query = document.getElementById("employeeSearch").value.trim().toLowerCase();
+                const status = document.getElementById("statusFilter").value;
+                return employeeData.filter(function (item) {
+                    const searchable = [
+                        item.full_name,
+                        item.employee_code,
+                        item.department,
+                        item.position,
+                        item.email
+                    ].join(" ").toLowerCase();
+                    return (!query || searchable.includes(query)) &&
+                        (status === "all" || item.status === status);
+                });
+            }
+
+            function applyEmployeeFilters() {
+                renderEmployees(getFilteredEmployees());
+            }
+
+            function renderStatus(summary) {
+                const total = summary.total || 0;
+                const active = summary.active || 0;
+                const remote = summary.remote || 0;
+                const leave = summary.leave || 0;
+                const activePct = total ? active / total * 100 : 0;
+                const remotePct = total ? (active + remote) / total * 100 : 0;
+                document.getElementById("statusActive").textContent = active;
+                document.getElementById("statusRemote").textContent = remote;
+                document.getElementById("statusLeave").textContent = leave;
+                document.getElementById("statusDonut").style.background =
+                    "conic-gradient(var(--green) 0 " + activePct + "%, #2563eb " +
+                    activePct + "% " + remotePct + "%, #d97706 " + remotePct + "% 100%)";
+            }
+
+            function renderTopEmployees(employees) {
+                const top = employees.slice().sort(function (a, b) {
+                    return b.attendance_rate - a.attendance_rate;
+                }).slice(0, 3);
+                document.getElementById("topEmployees").innerHTML = top.map(function (item, index) {
+                    return '<div class="top-person"><span class="rank">' + (index + 1) +
+                        '</span><div><strong>' + escapeHtml(item.full_name) + '</strong><span>' +
+                        escapeHtml(item.department) + '</span></div><b>' + item.attendance_rate + '%</b></div>';
+                }).join("");
+            }
+
+            async function loadDashboard() {
+                try {
+                    const data = await api("/api/hr/dashboard");
+                    const summary = data.summary || {};
+                    employeeData = data.employees || [];
+                    document.getElementById("totalEmployees").textContent = summary.total ?? "--";
+                    document.getElementById("activeEmployees").textContent = summary.active ?? "--";
+                    document.getElementById("remoteEmployees").textContent = summary.remote ?? "--";
+                    document.getElementById("leaveEmployees").textContent = summary.leave ?? "--";
+                    document.getElementById("presentToday").textContent = summary.presentToday ?? "--";
+                    document.getElementById("attendanceAverage").textContent = (summary.avgAttendance ?? "--") + "%";
+                    document.getElementById("departmentCount").textContent = (data.departments || []).length;
+                    const top = employeeData.slice().sort(function (a, b) {
+                        return b.attendance_rate - a.attendance_rate;
+                    })[0];
+                    document.getElementById("topAttendance").textContent = top ? top.attendance_rate + "%" : "--";
+                    document.getElementById("topAttendanceName").textContent = top ? top.full_name : "Nhân viên xuất sắc";
+                    renderChart("attendanceChart", data.trend);
+                    renderChart("attendanceChartSecondary", data.trend);
+                    renderDepartments(data.departments);
+                    renderStatus(summary);
+                    renderTopEmployees(employeeData);
+                    applyEmployeeFilters();
+                    renderAttendanceSummary(summary);
+                } catch (error) {
+                    document.getElementById("pageError").textContent = error.message;
+                    document.getElementById("pageError").hidden = false;
+                    document.getElementById("employeeRows").innerHTML =
+                        '<tr><td colspan="7" class="loading">Không tải được danh sách nhân viên.</td></tr>';
+                }
+
+                function renderAttendanceSummary(summary) {
+                    const total = summary.total || 0;
+                    const rows = [
+                        ["Active", summary.active || 0, "green"],
+                        ["Remote", summary.remote || 0, "blue"],
+                        ["Nghỉ phép", summary.leave || 0, "amber"]
+                    ];
+                    document.getElementById("attendanceSummary").innerHTML = rows.map(function (row) {
+                        const percentage = total ? Math.round(row[1] / total * 100) : 0;
+                        return '<tr><td><span class="badge ' + row[2] + '">' + row[0] +
+                            '</span></td><td><strong>' + row[1] + '</strong></td><td>' + percentage + '%</td></tr>';
+                    }).join("");
+                }
+
+            }
+
+            document.getElementById("employeeSearch").addEventListener("input", applyEmployeeFilters);
+            document.getElementById("statusFilter").addEventListener("change", applyEmployeeFilters);
+            document.getElementById("employeeRows").addEventListener("change", async function (event) {
+                const select = event.target.closest(".status-select");
+                if (!select) return;
+                const row = select.closest("tr");
+                try {
+                    const data = await api("/api/hr/employees/" + row.dataset.id + "/status", {
+                        method: "PUT",
+                        body: JSON.stringify({ status: select.value })
+                    });
+                    const index = employeeData.findIndex(function (item) {
+                        return item.id === data.employee.id;
+                    });
+                    if (index >= 0) employeeData[index] = data.employee;
+                    applyEmployeeFilters();
+                    loadDashboard();
+                    showEmployeeMessage("Đã cập nhật trạng thái nhân viên.", true);
+                } catch (error) {
+                    showEmployeeMessage(error.message, false);
+                }
+            });
+
+            document.getElementById("employeeForm").addEventListener("submit", async function (event) {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const submit = form.querySelector("button[type='submit']");
+                submit.disabled = true;
+                try {
+                    await api("/api/hr/employees", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            full_name: document.getElementById("fullName").value,
+                            employee_code: document.getElementById("employeeCode").value,
+                            department: document.getElementById("department").value,
+                            position: document.getElementById("position").value,
+                            email: document.getElementById("email").value,
+                            attendance_rate: Number(document.getElementById("attendanceRate").value),
+                            status: document.getElementById("employeeStatus").value
+                        })
+                    });
+                    form.reset();
+                    document.getElementById("attendanceRate").value = "95";
+                    await loadDashboard();
+                    showEmployeeMessage("Đã thêm nhân viên mới.", true);
+                    showView("employees");
+                } catch (error) {
+                    showEmployeeMessage(error.message, false);
+                } finally {
+                    submit.disabled = false;
+                }
+            });
+            document.getElementById("exportBtn").addEventListener("click", function () {
+                const rows = getFilteredEmployees();
+                const csvRows = [["Họ tên", "Mã NV", "Phòng ban", "Chức vụ", "Email", "Trạng thái", "Tỷ lệ đi làm"]]
+                    .concat(rows.map(function (item) {
+                        return [item.full_name, item.employee_code, item.department, item.position,
+                            item.email, item.status, item.attendance_rate + "%"];
+                    }));
+                const csv = csvRows.map(function (row) {
+                    return row.map(function (value) {
+                        return '"' + String(value).replace(/"/g, '""') + '"';
+                    }).join(",");
+                }).join("\r\n");
+                const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "vku-nhan-su.csv";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(function () {
+                    URL.revokeObjectURL(url);
+                }, 0);
+            });
+
+            document.getElementById("logoutBtn").addEventListener("click", async function () {
+                try { await fetch("/api/logout", { method: "POST", headers: { Authorization: "Bearer " + token } }); } catch (error) {}
+                clearStored();
+                window.location.replace("/index.html");
+            });
+
+            document.getElementById("accountName").textContent = user.fullName || "Nguyễn Thị Bích Trâm";
+            document.getElementById("accountTitle").textContent =
+                (user.title || "HR Manager") + " · Phiên quản trị nhân sự";
+            document.getElementById("accountAvatar").textContent =
+                (user.fullName || "Nguyễn Thị Bích Trâm").split(/\s+/).slice(-2)
+                    .map(function (part) { return part.charAt(0).toUpperCase(); }).join("");
+            showView(window.location.hash.slice(1) || "dashboard");
+            loadDashboard();
+        })();
+    </script>
+</body>
+</html>

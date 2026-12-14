@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Đăng nhập Hệ sinh thái VKU Enterprise - Nền tảng Docker doanh nghiệp">
+    <title>Đăng nhập | VKU Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --blue-soft: #eff6ff;
+            --cyan: #0891b2;
+            --cyan-soft: #ecfeff;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --amber: #d97706;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --radius: 12px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+            --shadow-lg: 0 24px 60px rgba(15, 23, 42, .10);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            background:
+                radial-gradient(circle at 8% 6%, rgba(37, 99, 235, .09), transparent 28%),
+                radial-gradient(circle at 94% 92%, rgba(8, 145, 178, .09), transparent 26%),
+                var(--bg);
+            color: var(--text);
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(15, 23, 42, .025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, .025) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 72%);
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(120deg, transparent 35%, rgba(37,99,235,.035) 50%, transparent 65%);
+            background-size: 240% 100%;
+            animation: login-shimmer 10s ease-in-out infinite;
+        }
+
+        @keyframes login-shimmer {
+            0%, 100% { background-position: 100% 0; }
+            50% { background-position: 0 0; }
+        }
+
+        button, input { font: inherit; }
+        button { color: inherit; cursor: pointer; }
+        [hidden] { display: none !important; }
+
+        .auth-shell {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0,1.12fr) minmax(520px,.88fr);
+            background: var(--surface);
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        /* ------------------------------------------------ Brand panel */
+        .auth-brand {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 42px;
+            padding: clamp(48px, 6vh, 76px) clamp(46px, 6vw, 88px);
+            overflow: hidden;
+            background: linear-gradient(150deg, #f0f9ff 0%, #eff6ff 48%, #ecfeff 100%);
+            border-right: 1px solid var(--border);
+        }
+
+        .auth-brand::before,
+        .auth-brand::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            pointer-events: none;
+        }
+
+        .auth-brand::before {
+            width: 360px;
+            height: 360px;
+            right: -190px;
+            top: -150px;
+            border: 64px solid rgba(37, 99, 235, .07);
+            animation: brand-orbit 14s ease-in-out infinite;
+        }
+
+        @keyframes brand-orbit {
+            50% { transform: translate(-18px, 16px) scale(1.04); }
+        }
+
+        .auth-brand::after {
+            width: 210px;
+            height: 210px;
+            left: -120px;
+            bottom: -110px;
+            background: rgba(8, 145, 178, .06);
+            border: 1px solid rgba(8, 145, 178, .10);
+        }
+
+        .brand,
+        .brand-copy,
+        .feature-list,
+        .brand-footer { position: relative; z-index: 1; }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-mark {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, .24);
+            flex: none;
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            display: block;
+            margin-top: 3px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+
+        .brand-copy { margin-top: 34px; }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .78);
+            border: 1px solid #dbeafe;
+            color: var(--blue-dark);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--green);
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, .12);
+        }
+
+        .brand-copy h1 {
+            margin-top: 18px;
+            font-size: clamp(34px, 3.2vw, 46px);
+            line-height: 1.12;
+            letter-spacing: -.035em;
+            font-weight: 800;
+        }
+
+        .brand-copy h1 span {
+            color: var(--blue);
+        }
+
+        .brand-copy p {
+            margin-top: 14px;
+            max-width: 470px;
+            color: var(--muted);
+            font-size: 15.5px;
+            line-height: 1.72;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 13px;
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .feature-check {
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
+            border-radius: 999px;
+            background: var(--green-soft);
+            border: 1px solid #d1fae5;
+            color: var(--green);
+            flex: none;
+        }
+
+        .role-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 28px;
+        }
+
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .72);
+            border: 1px solid #dbeafe;
+            color: #1e3a8a;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .role-pill svg { opacity: .7; }
+
+        .brand-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(37, 99, 235, .13);
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 500;
+        }
+
+        .brand-footer strong { color: #334155; font-weight: 700; }
+
+        /* ------------------------------------------------ Form panel */
+        .auth-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(42px, 7vh, 86px) clamp(42px, 7vw, 112px);
+            background: var(--surface);
+        }
+
+        .auth-panel > * { width: min(460px, 100%); }
+
+        .mobile-brand {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .form-head { margin-bottom: 32px; }
+
+        .form-head h2 {
+            font-size: clamp(29px, 2.25vw, 34px);
+            line-height: 1.18;
+            letter-spacing: -.03em;
+            font-weight: 800;
+        }
+
+        .form-head p {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-bottom: 18px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid #fecaca;
+            background: var(--red-soft);
+            color: #991b1b;
+            font-size: 12.5px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .alert svg { flex: none; margin-top: 1px; }
+
+        .field { margin-bottom: 19px; }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .input-wrap { position: relative; }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+            display: grid;
+            place-items: center;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 52px;
+            padding: 0 50px 0 46px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color .16s, box-shadow .16s, background .16s;
+        }
+
+        .input-wrap input::placeholder { color: #94a3b8; font-weight: 400; }
+
+        .input-wrap input:hover { border-color: #cbd5e1; }
+
+        .input-wrap input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #94a3b8;
+            transition: background .16s, color .16s;
+        }
+
+        .toggle-password:hover { background: #f1f5f9; color: var(--text); }
+
+        .form-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 5px 0 24px;
+            font-size: 13px;
+        }
+
+        .remember {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #475569;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--blue);
+            cursor: pointer;
+        }
+
+        .link-muted {
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .link-muted:hover { text-decoration: underline; }
+
+        .btn-submit {
+            width: 100%;
+            height: 54px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: #fff;
+            font-size: 15.5px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, .22);
+            transition: transform .16s, box-shadow .16s, opacity .16s;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px rgba(37, 99, 235, .28);
+        }
+
+        .btn-submit:disabled { opacity: .72; cursor: wait; }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, .4);
+            border-top-color: #fff;
+            border-radius: 999px;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 30px 0 20px;
+            color: #94a3b8;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .demo-grid { display: grid; gap: 10px; }
+
+        .demo-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #fff;
+            text-align: left;
+            transition: border-color .18s, background .18s, box-shadow .18s, transform .18s;
+        }
+
+        .demo-btn:hover {
+            border-color: #bfdbfe;
+            background: #f8fbff;
+            box-shadow: 0 8px 18px rgba(37,99,235,.08);
+            transform: translateY(-1px);
+        }
+
+        .demo-btn.is-filled {
+            border-color: #bfdbfe;
+            background: var(--blue-soft);
+        }
+
+        .demo-avatar {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            flex: none;
+        }
+
+        .demo-avatar.blue { color: var(--blue-dark); background: var(--blue-soft); }
+        .demo-avatar.cyan { color: #0e7490; background: var(--cyan-soft); }
+        .demo-avatar.green { color: #047857; background: var(--green-soft); }
+
+        .demo-info { min-width: 0; }
+
+        .demo-info strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .demo-info span {
+            display: block;
+            margin-top: 1px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .demo-info code {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: #f1f5f9;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            color: #475569;
+        }
+
+        .form-foot {
+            margin-top: 26px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11.5px;
+            line-height: 1.6;
+        }
+
+        .form-foot strong { color: #64748b; font-weight: 600; }
+
+        @media (max-width: 900px) {
+            .auth-shell { grid-template-columns: 1fr; max-width: none; }
+            .auth-brand { display: none; }
+            .auth-panel { align-items: stretch; padding: 44px clamp(26px, 8vw, 54px); }
+            .auth-panel > * { width: 100%; max-width: 520px; margin-left: auto; margin-right: auto; }
+            .mobile-brand { display: flex; }
+            .form-head h2 { font-size: 30px; }
+        }
+
+        @media (max-width: 420px) {
+            body { padding: 0; }
+            .auth-panel { padding: 34px 20px; }
+            .form-head h2 { font-size: 27px; }
+            .form-head p { font-size: 14px; }
+            .input-wrap input { height: 50px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="auth-brand" aria-label="Giới thiệu VKU Enterprise">
+            <div>
+                <div class="brand">
+                    <span class="logo-mark" aria-hidden="true">
+                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3 4.5 6.6v5.2c0 4.4 3.1 8.3 7.5 9.2 4.4-.9 7.5-4.8 7.5-9.2V6.6L12 3Z"/>
+                            <path d="m8.7 12.2 2.1 2.1 4.5-4.6"/>
+                        </svg>
+                    </span>
+                    <span>
+                        <span class="brand-name">VKU Enterprise</span>
+                        <span class="brand-sub">Docker Security Platform</span>
+                    </span>
+                </div>
+
+                <div class="brand-copy">
+                    <span class="eyebrow"><span class="eyebrow-dot"></span> Nền tảng đã được harden</span>
+                    <h1>Một hệ sinh thái.<br>Ba vai trò. <span>Bảo mật chuẩn doanh nghiệp.</span></h1>
+                    <p>
+                        Nền tảng quản trị doanh nghiệp chạy hoàn toàn trong Docker Container,
+                        được bảo vệ bởi Security Hardening, CIS Benchmark và giám sát real-time.
+                    </p>
+
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span class="feature-check" aria-hidden="true">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                            </span>
+                            Container chạy user non-root, filesystem read-only
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-check" aria-hidden="true">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                            </span>
+                            Drop toàn bộ Linux capabilities &amp; no-new-privileges
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-check" aria-hidden="true">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                            </span>
+                            Giám sát Prometheus + Grafana theo thời gian thực
+                        </div>
+                    </div>
+
+                    <div class="role-strip" aria-label="Các vai trò">
+                        <span class="role-pill">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                            Nhân viên
+                        </span>
+                        <span class="role-pill">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            Quản lý nhân sự
+                        </span>
+                        <span class="role-pill">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6.6v5.2c0 4.4 3.1 8.3 7.5 9.2 4.4-.9 7.5-4.8 7.5-9.2V6.6L12 3Z"/></svg>
+                            Quản trị bảo mật
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                <span><strong>Ubuntu Server</strong> · Docker Engine</span>
+                <span>CIS Benchmark · 2026</span>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="mobile-brand">
+                <span class="logo-mark" aria-hidden="true" style="width:38px;height:38px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3 4.5 6.6v5.2c0 4.4 3.1 8.3 7.5 9.2 4.4-.9 7.5-4.8 7.5-9.2V6.6L12 3Z"/>
+                        <path d="m8.7 12.2 2.1 2.1 4.5-4.6"/>
+                    </svg>
+                </span>
+                <span>
+                    <span class="brand-name">VKU Enterprise</span>
+                    <span class="brand-sub">Docker Security Platform</span>
+                </span>
+            </div>
+
+            <div class="form-head">
+                <h2>Chào mừng trở lại</h2>
+                <p>Đăng nhập để truy cập ứng dụng theo vai trò của bạn.</p>
+            </div>
+
+            <div class="alert" id="loginError" role="alert" hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>
+                <span id="loginErrorText">Đăng nhập thất bại.</span>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="field">
+                    <label for="username">Tên đăng nhập</label>
+                    <div class="input-wrap">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                        </span>
+                        <input id="username" name="username" type="text" autocomplete="username" placeholder="Nhập tên đăng nhập" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">Mật khẩu</label>
+                    <div class="input-wrap">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                        </span>
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                        <button type="button" class="toggle-password" id="togglePassword" aria-label="Hiện mật khẩu" aria-pressed="false">
+                            <svg id="eyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg id="eyeOffIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="m3 3 18 18"/><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a18.5 18.5 0 0 1-3.1 4.2"/><path d="M6.6 6.6A18.6 18.6 0 0 0 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-meta">
+                    <label class="remember">
+                        <input type="checkbox" id="rememberMe" checked>
+                        Ghi nhớ đăng nhập
+                    </label>
+                    <a class="link-muted" href="#" onclick="return false;">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span id="submitLabel">Đăng nhập</span>
+                    <svg id="submitArrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                    <span id="submitSpinner" class="spinner" hidden></span>
+                </button>
+            </form>
+
+            <div class="divider">Tài khoản demo</div>
+
+            <div class="demo-grid">
+                <button type="button" class="demo-btn" data-username="nhanvien" data-password="123">
+                    <span class="demo-avatar blue">NV</span>
+                    <span class="demo-info">
+                        <strong>Nhân viên</strong>
+                        <span><code>nhanvien</code> / <code>123</code></span>
+                    </span>
+                </button>
+                <button type="button" class="demo-btn" data-username="admin" data-password="admin123">
+                    <span class="demo-avatar cyan">HR</span>
+                    <span class="demo-info">
+                        <strong>Quản lý nhân sự</strong>
+                        <span><code>admin</code> / <code>admin123</code></span>
+                    </span>
+                </button>
+                <button type="button" class="demo-btn" data-username="tram" data-password="123">
+                    <span class="demo-avatar green">SA</span>
+                    <span class="demo-info">
+                        <strong>Quản trị bảo mật</strong>
+                        <span><code>tram</code> / <code>123</code></span>
+                    </span>
+                </button>
+            </div>
+
+            <p class="form-foot">
+                © 2026 <strong>VKU Enterprise</strong> · Đồ án Docker Security Hardening
+            </p>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const form = document.getElementById("loginForm");
+            const usernameInput = document.getElementById("username");
+            const passwordInput = document.getElementById("password");
+            const toggleButton = document.getElementById("togglePassword");
+            const eyeIcon = document.getElementById("eyeIcon");
+            const eyeOffIcon = document.getElementById("eyeOffIcon");
+            const submitButton = document.getElementById("submitBtn");
+            const submitLabel = document.getElementById("submitLabel");
+            const submitArrow = document.getElementById("submitArrow");
+            const submitSpinner = document.getElementById("submitSpinner");
+            const errorBox = document.getElementById("loginError");
+            const errorText = document.getElementById("loginErrorText");
+            const rememberMe = document.getElementById("rememberMe");
+
+            function setPasswordVisible(visible) {
+                passwordInput.type = visible ? "text" : "password";
+                eyeIcon.hidden = visible;
+                eyeOffIcon.hidden = !visible;
+                toggleButton.setAttribute("aria-pressed", String(visible));
+                toggleButton.setAttribute("aria-label", visible ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+            }
+
+            toggleButton.addEventListener("click", function () {
+                setPasswordVisible(passwordInput.type === "password");
+                passwordInput.focus();
+            });
+
+            function showError(message) {
+                errorText.textContent = message;
+                errorBox.hidden = false;
+            }
+
+            function clearError() {
+                errorBox.hidden = true;
+            }
+
+            function setLoading(loading) {
+                submitButton.disabled = loading;
+                submitLabel.textContent = loading ? "Đang xác thực..." : "Đăng nhập";
+                submitArrow.hidden = loading;
+                submitSpinner.hidden = !loading;
+            }
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                clearError();
+
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value;
+
+                if (!username || !password) {
+                    showError("Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.");
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+                    const response = await fetch("/api/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    const data = await response.json().catch(function () { return {}; });
+
+                    if (!response.ok) {
+                        throw new Error(data.error || "Đăng nhập thất bại.");
+                    }
+
+                    const storage = rememberMe.checked ? localStorage : sessionStorage;
+                    storage.setItem("vku.token", data.token);
+                    storage.setItem("vku.user", JSON.stringify(data.user));
+
+                    submitLabel.textContent = "Đăng nhập thành công";
+                    submitSpinner.hidden = true;
+
+                    window.location.href = data.redirect || "/employee.html";
+                } catch (error) {
+                    setLoading(false);
+                    showError(error.message || "Không thể kết nối máy chủ.");
+                    passwordInput.select();
+                }
+            });
+
+            document.querySelectorAll(".demo-btn").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    document.querySelectorAll(".demo-btn").forEach(function (item) {
+                        item.classList.remove("is-filled");
+                    });
+                    button.classList.add("is-filled");
+                    usernameInput.value = button.dataset.username;
+                    passwordInput.value = button.dataset.password;
+                    clearError();
+                    passwordInput.focus();
+                });
+            });
+
+            [usernameInput, passwordInput].forEach(function (input) {
+                input.addEventListener("input", clearError);
+            });
+        })();
+    </script>
+</body>
+</html>

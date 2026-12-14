@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Không gian nhân viên | VKU Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --blue-soft: #eff6ff;
+            --cyan: #0891b2;
+            --cyan-soft: #ecfeff;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --radius: 12px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, .07);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button { font: inherit; color: inherit; cursor: pointer; }
+        a { color: inherit; text-decoration: none; }
+        [hidden] { display: none !important; }
+
+        .app { min-height: 100vh; }
+
+        /* ------------------------------------------------ Sidebar */
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 40;
+            width: 252px;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 14px;
+            background:
+                linear-gradient(180deg, rgba(239,246,255,.82), rgba(255,255,255,.96) 32%, rgba(255,255,255,.98)),
+                var(--surface);
+            border-right: 1px solid var(--border);
+            box-shadow: 8px 0 28px rgba(15,23,42,.035);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 4px 8px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-mark {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, .22);
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 14.5px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            display: block;
+            margin-top: 2px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+
+        .nav-group { padding: 18px 0 6px; }
+
+        .nav-label {
+            padding: 0 10px 8px;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            margin-bottom: 2px;
+            border-radius: 9px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background .18s, color .18s, transform .18s, box-shadow .18s;
+        }
+
+        .nav-item svg { color: #94a3b8; flex: none; }
+
+        .nav-item:hover { background: #f1f5f9; color: var(--text); transform: translateX(2px); }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, #dbeafe, #eff6ff);
+            color: var(--blue-dark);
+            box-shadow: inset 3px 0 0 var(--blue);
+        }
+
+        .nav-item.active svg { color: var(--blue); }
+
+        .nav-badge {
+            margin-left: auto;
+            min-width: 19px;
+            height: 19px;
+            display: inline-grid;
+            place-items: center;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: var(--green);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .sidebar-foot { margin-top: auto; display: grid; gap: 10px; }
+
+        .secure-note {
+            padding: 11px;
+            border: 1px solid #d1fae5;
+            border-radius: 10px;
+            background: var(--green-soft);
+        }
+
+        .secure-note strong {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #065f46;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .secure-note p {
+            margin-top: 4px;
+            color: #047857;
+            font-size: 10.5px;
+            line-height: 1.5;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12.5px;
+            font-weight: 600;
+            transition: background .15s, color .15s;
+        }
+
+        .logout-btn:hover { background: var(--red-soft); color: var(--red); }
+
+        /* ------------------------------------------------ Main */
+        .main { margin-left: 252px; min-height: 100vh; }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            height: 66px;
+            padding: 0 28px;
+            background: rgba(255, 255, 255, .88);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+        .mobile-menu {
+            display: none;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+        }
+
+        .crumb {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 12.5px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .crumb strong { color: var(--text); font-weight: 600; }
+        .crumb span { color: #cbd5e1; }
+
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+        .env-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border: 1px solid #d1fae5;
+            border-radius: 999px;
+            background: var(--green-soft);
+            color: #047857;
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .env-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, .35); }
+            50% { box-shadow: 0 0 0 4px rgba(5, 150, 105, 0); }
+        }
+
+        .icon-btn {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--muted);
+            transition: background .15s, color .15s, border-color .15s;
+        }
+
+        .icon-btn:hover { background: #f8fafc; color: var(--text); border-color: #cbd5e1; }
+
+        .notif-dot {
+            position: absolute;
+            top: 7px;
+            right: 8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--red);
+            box-shadow: 0 0 0 2px #fff;
+        }
+
+        .top-user {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding-left: 12px;
+            border-left: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #dbeafe, #cffafe);
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 800;
+            border: 1px solid #bfdbfe;
+        }
+
+        .top-user strong {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        .top-user span {
+            display: block;
+            color: var(--muted);
+            font-size: 10.5px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* ------------------------------------------------ Content */
+        .content {
+            width: 100%;
+            max-width: none;
+            padding: 28px;
+            margin: 0 auto;
+        }
+
+        .employee-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .employee-kpi {
+            position: relative;
+            overflow: hidden;
+            padding: 18px;
+        }
+
+        .employee-kpi::after {
+            content: "";
+            position: absolute;
+            width: 88px;
+            height: 88px;
+            right: -55px;
+            top: -55px;
+            border-radius: 50%;
+            background: rgba(37,99,235,.06);
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .kpi-label { color: var(--muted); font-size: 10.5px; font-weight: 650; }
+
+        .kpi-icon {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .kpi-value {
+            margin-top: 11px;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .kpi-value.good { color: var(--green); }
+
+        .kpi-note { margin-top: 5px; color: var(--muted); font-size: 9.5px; }
+
+        .dashboard-analytics {
+            display: grid;
+            grid-template-columns: 1.45fr .85fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .analytics-panel { padding: 20px; }
+
+        .activity-chart {
+            height: 190px;
+            display: flex;
+            align-items: end;
+            gap: 9px;
+            margin-top: 16px;
+            padding: 16px 6px 0;
+            border-bottom: 1px solid var(--border);
+            background: repeating-linear-gradient(to top, transparent 0 37px, #f1f5f9 37px 38px);
+        }
+
+        .activity-bar {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: end;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .activity-bar i {
+            width: min(32px, 68%);
+            border-radius: 7px 7px 2px 2px;
+            background: linear-gradient(180deg, #60a5fa, var(--blue));
+            transition: height .35s ease;
+        }
+
+        .activity-bar span { color: var(--muted); font-size: 9px; }
+
+        .cis-score-layout {
+            display: grid;
+            grid-template-columns: 94px 1fr;
+            gap: 18px;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .cis-ring {
+            width: 94px;
+            height: 94px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--green) 0 44%, #e2e8f0 44% 100%);
+        }
+
+        .cis-ring::before {
+            content: "";
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        .cis-ring strong {
+            position: absolute;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .cis-checks { display: grid; gap: 8px; }
+
+        .cis-check {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 7px;
+            border-bottom: 1px dashed var(--border);
+            font-size: 9.5px;
+        }
+
+        .cis-check span { color: var(--muted); }
+        .cis-check strong { color: var(--green); }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0,1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .quick-action {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--text);
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            transition: border-color .18s, background .18s, transform .18s;
+        }
+
+        .quick-action:hover {
+            border-color: #bfdbfe;
+            background: #f8fbff;
+            transform: translateY(-2px);
+        }
+
+        .quick-action i {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--blue-soft);
+            color: var(--blue);
+            font-style: normal;
+        }
+
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .page-head h1 {
+            font-size: 24px;
+            line-height: 1.25;
+            letter-spacing: -.03em;
+            font-weight: 800;
+        }
+
+        .page-head h1 span { color: var(--blue); }
+
+        .page-head p {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .date-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: none;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .date-pill svg { color: var(--blue); }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(300px, .85fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .content[data-view="attendance"] .grid-main {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .content[data-view="attendance"] .side-col {
+            display: none;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .attendance-card { padding: 24px; }
+        .account-panel {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 24px;
+            align-items: center;
+            padding: 28px;
+        }
+        .account-avatar {
+            width: 110px;
+            height: 110px;
+            display: grid;
+            place-items: center;
+            border-radius: 28px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: #fff;
+            font-size: 30px;
+            font-weight: 800;
+            box-shadow: 0 12px 28px rgba(37,99,235,.22);
+        }
+        .account-panel h2 { font-size: 22px; }
+        .account-panel p { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+        .account-meta { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 18px; }
+        .account-meta div { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; }
+        .account-meta span { display: block; color: var(--muted); font-size: 9px; }
+        .account-meta strong { display: block; margin-top: 5px; font-size: 11px; }
+        .security-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 18px; }
+        .security-status {
+            padding: 18px;
+            border: 1px solid #d1fae5;
+            border-radius: 10px;
+            background: var(--green-soft);
+        }
+        .security-status strong { display: block; color: #047857; font-size: 12px; }
+        .security-status p { margin-top: 6px; color: #065f46; font-size: 10px; line-height: 1.55; }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+
+        .card-title-icon {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge.neutral { background: #f1f5f9; color: #475569; }
+        .badge.green { background: var(--green-soft); color: #047857; }
+        .badge.amber { background: var(--amber-soft); color: #b45309; }
+        .badge.red { background: var(--red-soft); color: #b91c1c; }
+
+        .badge-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            background: currentColor;
+        }
+
+        .clock-box {
+            padding: 22px;
+            border: 1px solid #dbeafe;
+            border-radius: var(--radius);
+            background:
+                radial-gradient(circle at 92% 10%, rgba(8, 145, 178, .10), transparent 32%),
+                linear-gradient(135deg, #f0f9ff, #f8fbff 65%, #ecfeff);
+            text-align: center;
+        }
+
+        .clock-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #0369a1;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+
+        .clock {
+            margin-top: 8px;
+            font-size: clamp(36px, 5vw, 48px);
+            font-weight: 800;
+            letter-spacing: -.045em;
+            line-height: 1;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .clock-date {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .attendance-action { margin-top: 16px; }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 44px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, .20);
+            transition: transform .15s, box-shadow .15s, opacity .15s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, .26);
+        }
+
+        .btn-primary.checkout {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            box-shadow: 0 8px 16px rgba(217, 119, 6, .18);
+        }
+
+        .btn-primary.checkout:hover:not(:disabled) {
+            box-shadow: 0 10px 20px rgba(217, 119, 6, .24);
+        }
+
+        .btn-primary:disabled { opacity: .65; cursor: not-allowed; box-shadow: none; }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, .4);
+            border-top-color: #fff;
+            border-radius: 999px;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .attendance-message {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .attendance-message.ok { color: var(--green); }
+        .attendance-message.error { color: var(--red); }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .time-stat {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fcfdff;
+        }
+
+        .time-stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 10.5px;
+            font-weight: 600;
+        }
+
+        .time-stat strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-stat strong.blue { color: var(--blue); }
+        .time-stat strong.green { color: var(--green); }
+
+        .side-col { display: grid; gap: 18px; }
+
+        .side-card { padding: 18px; }
+
+        .side-card .card-head { margin-bottom: 13px; }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 12px;
+        }
+
+        .summary-row:last-child { border-bottom: 0; padding-bottom: 0; }
+        .summary-row span { color: var(--muted); font-weight: 500; }
+        .summary-row strong { font-weight: 700; font-size: 12px; }
+
+        .security-card {
+            padding: 16px;
+            border: 1px solid #d1fae5;
+            border-radius: var(--radius);
+            background: linear-gradient(150deg, #ecfdf5, #f0fdfa);
+        }
+
+        .security-card .lock {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 10px;
+            border-radius: 9px;
+            background: #fff;
+            border: 1px solid #d1fae5;
+            color: var(--green);
+        }
+
+        .security-card h3 { font-size: 12.5px; font-weight: 700; color: #065f46; }
+
+        .security-card p {
+            margin-top: 5px;
+            color: #047857;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .security-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .security-tags span {
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .8);
+            border: 1px solid #d1fae5;
+            color: #047857;
+            font-size: 9.5px;
+            font-weight: 700;
+        }
+
+        /* ------------------------------------------------ Notifications */
+        .notifications { margin-top: 18px; padding: 20px 22px; }
+
+        .notif-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+
+        .notif-head-left { display: flex; align-items: center; gap: 8px; }
+
+        .unread-badge {
+            display: inline-grid;
+            place-items: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .mark-read {
+            border: 0;
+            background: transparent;
+            color: var(--blue);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .mark-read:hover { text-decoration: underline; }
+
+        .notif-list { display: grid; gap: 8px; }
+
+        .notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            transition: background .15s, border-color .15s;
+            cursor: pointer;
+        }
+
+        .notif-item:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .notif-item.unread { background: #f8fbff; border-color: #dbeafe; }
+
+        .notif-icon {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            border-radius: 8px;
+        }
+
+        .notif-icon.meeting { background: var(--blue-soft); color: var(--blue); }
+        .notif-icon.security { background: var(--green-soft); color: var(--green); }
+        .notif-icon.event { background: var(--amber-soft); color: var(--amber); }
+        .notif-icon.hr { background: var(--cyan-soft); color: var(--cyan); }
+        .notif-icon.company { background: #f1f5f9; color: #475569; }
+
+        .notif-body { min-width: 0; flex: 1; }
+
+        .notif-body strong {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .notif-body p {
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.55;
+        }
+
+        .notif-meta {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 6px;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .notif-cat {
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .unread-dot {
+            width: 7px;
+            height: 7px;
+            margin-top: 5px;
+            flex: none;
+            border-radius: 999px;
+            background: var(--blue);
+        }
+
+        .notif-item:not(.unread) .unread-dot { visibility: hidden; }
+
+        .empty {
+            padding: 28px 16px;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* ------------------------------------------------ Toast */
+        .toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 90;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            max-width: 340px;
+            padding: 12px 14px;
+            border: 1px solid #d1fae5;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
+            transform: translateY(14px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform .22s, opacity .22s;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { border-color: #fecaca; }
+
+        .toast-icon {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            flex: none;
+            border-radius: 8px;
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        .toast.error .toast-icon { background: var(--red-soft); color: var(--red); }
+
+        .toast strong { display: block; font-size: 12px; font-weight: 700; }
+        .toast p { margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 35;
+            background: rgba(15, 23, 42, .35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+        }
+
+        @media (max-width:480px) {
+            .sidebar { transform: translateX(-100%); transition: transform .22s; }
+            .app.menu-open .sidebar { transform: translateX(0); }
+            .app.menu-open .backdrop { opacity: 1; pointer-events: auto; }
+            .main { margin-left: 0; }
+            .mobile-menu { display: grid; }
+        }
+
+        /* ------------------------------------------------ Experience upgrade */
+        body {
+            background:
+                radial-gradient(circle at 78% -8%, rgba(37,99,235,.12), transparent 30%),
+                radial-gradient(circle at 12% 96%, rgba(8,145,178,.09), transparent 26%),
+                var(--bg);
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: .55;
+            background-image:
+                linear-gradient(rgba(15,23,42,.022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15,23,42,.022) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: radial-gradient(circle at 62% 28%, #000 0%, transparent 74%);
+        }
+        .content { animation: page-in .48s cubic-bezier(.2,.8,.2,1); }
+        .content.is-switching { animation: view-in .34s cubic-bezier(.2,.8,.2,1); }
+        @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+        @keyframes view-in { from { opacity: .45; transform: translateY(8px) scale(.995); } to { opacity: 1; transform: none; } }
+        .card, .quick-action, .date-pill, .icon-btn, .time-stat, .account-meta div {
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease;
+        }
+        .card:hover { border-color: rgba(37,99,235,.18); box-shadow: 0 16px 34px rgba(15,23,42,.075); }
+        .employee-kpi:hover { transform: translateY(-3px); }
+        .analytics-panel:hover, .attendance-card:hover, .side-card:hover { transform: translateY(-2px); }
+        .employee-kpi::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 3px;
+            opacity: 0;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            transition: opacity .2s ease;
+        }
+        .employee-kpi:hover::before { opacity: 1; }
+        .activity-bar i { box-shadow: 0 8px 15px rgba(37,99,235,.18); }
+        .activity-bar:hover i { filter: saturate(1.15) brightness(1.06); }
+        .quick-action { position: relative; overflow: hidden; }
+        .quick-action::after {
+            content: "→";
+            position: absolute;
+            right: 13px;
+            color: var(--blue);
+            opacity: 0;
+            transform: translateX(-5px);
+            transition: .2s ease;
+        }
+        .quick-action:hover::after { opacity: 1; transform: translateX(0); }
+        .quick-action:hover { padding-right: 30px; box-shadow: 0 10px 20px rgba(37,99,235,.08); }
+        .clock-box { position: relative; overflow: hidden; }
+        .clock-box::after {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            right: -70px;
+            bottom: -100px;
+            border: 1px solid rgba(8,145,178,.16);
+            border-radius: 50%;
+        }
+        .btn-primary:focus-visible, .nav-item:focus-visible, .icon-btn:focus-visible,
+        .quick-action:focus-visible, .logout-btn:focus-visible, button:focus-visible {
+            outline: 3px solid rgba(37,99,235,.26);
+            outline-offset: 3px;
+        }
+        .toast { box-shadow: 0 20px 42px rgba(15,23,42,.18); backdrop-filter: blur(14px); }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+
+        /* ------------------------------------------------ Dark navigation rail */
+        .sidebar {
+            width: 292px;
+            padding: 24px 16px;
+            color: #dbeafe;
+            background:
+                radial-gradient(circle at 18% 4%, rgba(56,189,248,.22), transparent 30%),
+                radial-gradient(circle at 104% 82%, rgba(59,130,246,.22), transparent 36%),
+                linear-gradient(165deg, #0b1733 0%, #111f42 48%, #101b38 100%);
+            border-right: 1px solid rgba(148,163,184,.18);
+            box-shadow: 14px 0 38px rgba(15,23,42,.16);
+            overflow: hidden;
+        }
+        .sidebar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: .32;
+            background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: linear-gradient(145deg, #000, transparent 75%);
+        }
+        .sidebar > * { position: relative; z-index: 1; }
+        .main { margin-left: 292px; }
+        .brand { padding: 5px 9px 22px; border-bottom-color: rgba(191,219,254,.16); }
+        .logo-mark { box-shadow: 0 10px 24px rgba(8,145,178,.28); }
+        .brand-name { color: #f8fafc; font-size: 15px; }
+        .brand-sub { color: #93c5fd; }
+        .nav-label { color: #7dd3fc; }
+        .nav-item {
+            position: relative;
+            min-height: 45px;
+            margin-bottom: 5px;
+            padding: 11px 12px;
+            color: #bfdbfe;
+            border: 1px solid transparent;
+        }
+        .nav-item svg { color: #7dd3fc; }
+        .nav-item:hover {
+            color: #fff;
+            background: rgba(148,163,184,.12);
+            border-color: rgba(191,219,254,.12);
+            transform: translateX(4px);
+        }
+        .nav-item.active {
+            color: #fff;
+            background: linear-gradient(100deg, rgba(37,99,235,.62), rgba(8,145,178,.34));
+            border-color: rgba(125,211,252,.28);
+            box-shadow: inset 3px 0 0 #67e8f9, 0 10px 22px rgba(2,6,23,.22);
+        }
+        .nav-item.active svg { color: #a5f3fc; }
+        .nav-badge { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.14); }
+        .secure-note { border-color: rgba(110,231,183,.24); background: rgba(6,78,59,.34); }
+        .secure-note strong { color: #a7f3d0; }
+        .secure-note p { color: #6ee7b7; }
+        .logout-btn { color: #bfdbfe; }
+        .logout-btn:hover { background: rgba(239,68,68,.14); color: #fecaca; }
+        @media (max-width:480px) {
+            .sidebar { width: 292px; border-right-color: rgba(148,163,184,.18); border-bottom: 0; }
+        }
+
+        @media (max-width: 860px) {
+            .grid-main { grid-template-columns: 1fr; }
+            .side-col { grid-template-columns: 1fr 1fr; }
+            .employee-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .dashboard-analytics { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        }
+
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .content { padding: 20px 16px; }
+            .env-pill, .top-user div:last-child { display: none; }
+            .page-head { flex-direction: column; align-items: flex-start; }
+            .time-grid { grid-template-columns: 1fr; }
+            .side-col { grid-template-columns: 1fr; }
+            .attendance-card { padding: 18px; }
+            .account-panel { grid-template-columns: 1fr; }
+            .account-meta, .security-grid { grid-template-columns: 1fr; }
+            .employee-kpis, .quick-actions { grid-template-columns: 1fr; }
+            .cis-score-layout { grid-template-columns: 1fr; justify-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <div class="backdrop" id="backdrop"></div>
+
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="logo-mark" aria-hidden="true">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3 4.5 6.6v5.2c0 4.4 3.1 8.3 7.5 9.2 4.4-.9 7.5-4.8 7.5-9.2V6.6L12 3Z"/>
+                        <path d="m8.7 12.2 2.1 2.1 4.5-4.6"/>
+                    </svg>
+                </span>
+                <span>
+                    <span class="brand-name">VKU Enterprise</span>
+                    <span class="brand-sub">Cổng nhân viên</span>
+                </span>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-label">Không gian làm việc</div>
+                <a class="nav-item active" href="#dashboard" data-view="dashboard">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                    Tổng quan
+                </a>
+                <a class="nav-item" href="#attendance" data-view="attendance">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    Chấm công
+                </a>
+                <a class="nav-item" href="#notifications" data-view="notifications">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                    Thông báo
+                    <span class="nav-badge" id="navNotifBadge" hidden>0</span>
+                </a>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-label">Tài khoản</div>
+                <a class="nav-item" href="#profile" data-view="profile">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+                    Hồ sơ cá nhân
+                </a>
+                <a class="nav-item" href="#security" data-view="security">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6l-8-4Z"/></svg>
+                    Bảo mật tài khoản
+                </a>
+            </div>
+
+            <div class="sidebar-foot">
+                <div class="secure-note">
+                    <strong>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                        Kết nối được bảo vệ
+                    </strong>
+                    <p>Không dùng root · Hệ thống tệp chỉ đọc · Bỏ mọi quyền.</p>
+                </div>
+                <button type="button" class="logout-btn" id="logoutBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+                    Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu" id="mobileMenu" aria-label="Mở menu">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="crumb">
+                        <span>Cổng nhân viên</span>
+                        <span>/</span>
+                        <strong>Tổng quan</strong>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="env-pill"><span class="env-dot"></span> Đang hoạt động</span>
+                    <button type="button" class="icon-btn" id="bellBtn" aria-label="Thông báo">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                        <span class="notif-dot" id="bellDot" hidden></span>
+                    </button>
+                    <div class="top-user">
+                        <span class="avatar" id="topAvatar" aria-label="Avatar người dùng">NV</span>
+                        <div>
+                            <strong id="topName">Đang tải...</strong>
+                            <span id="topTitle">Nhân viên</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content" id="dashboard" data-view="dashboard">
+                <section class="page-head">
+                    <div>
+                        <h1>Xin chào, <span id="heroName">bạn</span></h1>
+                        <p>Chúc bạn một ngày làm việc hiệu quả. Đừng quên chấm công đúng giờ nhé.</p>
+                    </div>
+                    <div class="date-pill">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        <span id="todayLabel">--</span>
+                    </div>
+                </section>
+
+                <div id="dashboardExtras">
+                    <section class="employee-kpis">
+                        <article class="card employee-kpi">
+                            <div class="kpi-top"><span class="kpi-label">Ngày làm việc</span><span class="kpi-icon">▦</span></div>
+                            <div class="kpi-value" id="workdayCount">--</div>
+                            <div class="kpi-note">Tháng hiện tại</div>
+                        </article>
+                        <article class="card employee-kpi">
+                            <div class="kpi-top"><span class="kpi-label">Giờ làm việc</span><span class="kpi-icon">◷</span></div>
+                            <div class="kpi-value" id="workHours">--</div>
+                            <div class="kpi-note">Tổng giờ trong tháng</div>
+                        </article>
+                        <article class="card employee-kpi">
+                            <div class="kpi-top"><span class="kpi-label">Hiệu suất</span><span class="kpi-icon">↗</span></div>
+                            <div class="kpi-value good" id="performanceValue">95%</div>
+                            <div class="kpi-note">Theo tỷ lệ đi làm</div>
+                        </article>
+                        <article class="card employee-kpi">
+                            <div class="kpi-top"><span class="kpi-label">Điểm CIS</span><span class="kpi-icon">✓</span></div>
+                            <div class="kpi-value good" id="cisKpi">44/100</div>
+                            <div class="kpi-note" id="cisKpiNote">Đang kiểm tra Docker</div>
+                        </article>
+                    </section>
+
+                    <section class="dashboard-analytics">
+                        <article class="card analytics-panel">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon">↗</span> Hoạt động 7 ngày</div>
+                                <span class="badge green">Hiệu suất tốt</span>
+                            </div>
+                            <div class="activity-chart" id="employeeActivityChart"></div>
+                        </article>
+                        <article class="card analytics-panel">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon" style="background:var(--green-soft);color:var(--green)">✓</span> Bảo mật Docker</div>
+                                <span class="badge neutral" id="cisStatus">Đang kiểm tra</span>
+                            </div>
+                            <div class="cis-score-layout">
+                                <div class="cis-ring"><strong id="cisRingScore">44</strong></div>
+                                <div class="cis-checks">
+                                    <div class="cis-check"><span>Người dùng không root</span><strong id="cisCheckUser">--</strong></div>
+                                    <div class="cis-check"><span>Hệ thống tệp chỉ đọc</span><strong id="cisCheckFs">--</strong></div>
+                                    <div class="cis-check"><span>Loại bỏ quyền Linux</span><strong id="cisCheckCaps">--</strong></div>
+                                    <div class="cis-check"><span>Không cấp quyền mới</span><strong id="cisCheckPriv">--</strong></div>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section class="quick-actions">
+                        <button class="quick-action" type="button" data-view="attendance"><i>◷</i><span>Chấm công hôm nay</span></button>
+                        <button class="quick-action" type="button" data-view="notifications"><i>◉</i><span>Xem thông báo nội bộ</span></button>
+                        <button class="quick-action" type="button" data-view="profile"><i>◎</i><span>Hồ sơ nhân viên</span></button>
+                        <button class="quick-action" type="button" data-view="security"><i>✓</i><span>Kiểm tra bảo mật</span></button>
+                    </section>
+                </div>
+
+                <div class="grid-main" id="gridMain">
+                    <section class="card attendance-card" id="attendance">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <span class="card-title-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                </span>
+                                Chấm công hôm nay
+                            </div>
+                            <span class="badge neutral" id="attendanceBadge"><span class="badge-dot"></span> Chưa chấm công</span>
+                        </div>
+
+                        <div class="clock-box">
+                            <div class="clock-label">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                Giờ Việt Nam · GMT+7
+                            </div>
+                            <div class="clock" id="clock">--:--:--</div>
+                            <div class="clock-date" id="clockDate">Đang tải...</div>
+                        </div>
+
+                        <div class="attendance-action">
+                            <button type="button" class="btn-primary" id="attendanceBtn" disabled>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span id="attendanceBtnLabel">Đang tải...</span>
+                                <span class="spinner" id="attendanceSpinner" hidden></span>
+                            </button>
+                            <div class="attendance-message" id="attendanceMessage">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>
+                                <span>Nhấn chấm vào để bắt đầu ngày làm việc.</span>
+                            </div>
+                        </div>
+
+                        <div class="time-grid">
+                            <div class="time-stat">
+                                <span>Giờ vào</span>
+                                <strong class="blue" id="checkInValue">--:--</strong>
+                            </div>
+                            <div class="time-stat">
+                                <span>Giờ ra</span>
+                                <strong class="green" id="checkOutValue">--:--</strong>
+                            </div>
+                            <div class="time-stat">
+                                <span>Thời gian làm</span>
+                                <strong id="workValue">0h 00m</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <aside class="side-col" id="sideCol">
+                        <section class="card side-card">
+                            <div class="card-head">
+                                <div class="card-title">
+                                    <span class="card-title-icon" style="background:var(--cyan-soft);color:var(--cyan);">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+                                    </span>
+                                    Trạng thái hôm nay
+                                </div>
+                            </div>
+                            <div class="summary-row"><span>Trạng thái</span><strong id="summaryState">Chưa chấm công</strong></div>
+                            <div class="summary-row"><span>Ca làm việc</span><strong>08:30 – 17:30</strong></div>
+                            <div class="summary-row"><span>Phòng ban</span><strong>Kinh doanh</strong></div>
+                            <div class="summary-row"><span>Mã nhân viên</span><strong>24IT260</strong></div>
+                        </section>
+
+                        <section class="security-card">
+                            <span class="lock">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                            </span>
+                            <h3>Phiên làm việc an toàn</h3>
+                            <p>Dữ liệu chấm công được truyền qua API nội bộ và lưu trong SQLite tạm thời của container.</p>
+                            <div class="security-tags">
+                                <span>Không dùng root</span>
+                                <span>Hệ thống chỉ đọc</span>
+                                <span>Bỏ mọi quyền</span>
+                            </div>
+                        </section>
+                    </aside>
+                </div>
+
+                <section class="card notifications" id="notifications">
+                    <div class="notif-head">
+                        <div class="notif-head-left">
+                            <div class="card-title">
+                                <span class="card-title-icon" style="background:var(--amber-soft);color:var(--amber);">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                                </span>
+                                Thông báo nội bộ
+                            </div>
+                            <span class="unread-badge" id="unreadBadge" hidden>0</span>
+                        </div>
+                        <button type="button" class="mark-read" id="markAllRead">Đánh dấu đã đọc</button>
+                    </div>
+                    <div class="notif-list" id="notifList">
+                        <div class="empty">Đang tải thông báo...</div>
+                    </div>
+                </section>
+
+                <section class="card account-panel" id="profilePanel" hidden>
+                    <div class="account-avatar" id="profileAvatar">NV</div>
+                    <div>
+                        <h2 id="profileName">Nhân viên</h2>
+                        <p id="profileTitle">Nhân viên · VKU Enterprise</p>
+                        <div class="account-meta">
+                            <div><span>Tên đăng nhập</span><strong id="profileUsername">--</strong></div>
+                            <div><span>Vai trò</span><strong>Nhân viên</strong></div>
+                            <div><span>Phiên đăng nhập</span><strong>Được bảo vệ</strong></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card account-panel" id="securityPanel" hidden>
+                    <div class="account-avatar" id="securityAvatar">NV</div>
+                    <div>
+                        <h2>Bảo mật tài khoản</h2>
+                        <p>Thông tin bảo vệ phiên làm việc và container ứng dụng.</p>
+                        <div class="security-grid">
+                            <div class="security-status"><strong>Phiên có xác thực</strong><p>Mã xác thực được lưu theo thiết bị và được kiểm tra bởi máy chủ.</p></div>
+                            <div class="security-status"><strong>Container không dùng root</strong><p>Ứng dụng chạy dưới người dùng appuser thay vì root.</p></div>
+                            <div class="security-status"><strong>Hệ thống tệp chỉ đọc</strong><p>Không cho phép ghi trực tiếp vào hệ thống tệp gốc.</p></div>
+                            <div class="security-status"><strong>Bỏ mọi quyền Linux</strong><p>Loại bỏ toàn bộ quyền Linux không cần thiết.</p></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status">
+        <span class="toast-icon" id="toastIcon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <div>
+            <strong id="toastTitle">Thành công</strong>
+            <p id="toastText"></p>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const ROLE_REDIRECTS = {
+                employee: "/employee.html",
+                hr: "/hr.html",
+                security: "/security.html"
+            };
+
+            function readStored(key) {
+                return localStorage.getItem(key) || sessionStorage.getItem(key);
+            }
+
+            function clearStored() {
+                ["vku.token", "vku.user"].forEach(function (key) {
+                    localStorage.removeItem(key);
+                    sessionStorage.removeItem(key);
+                });
+            }
+
+            const token = readStored("vku.token");
+            let user = null;
+            try {
+                user = JSON.parse(readStored("vku.user") || "null");
+            } catch (error) {
+                user = null;
+            }
+
+            if (!token || !user) {
+                window.location.replace("/index.html");
+                return;
+            }
+
+            if (user.role !== "employee") {
+                window.location.replace(ROLE_REDIRECTS[user.role] || "/index.html");
+                return;
+            }
+
+            const displayName = user.fullName || user.username || "Nhân viên";
+            const initials = displayName.split(/\s+/).filter(Boolean).slice(-2).map(function (part) {
+                return part.charAt(0).toUpperCase();
+            }).join("");
+
+            document.getElementById("topName").textContent = displayName;
+            document.getElementById("topTitle").textContent = user.title || "Nhân viên";
+            document.getElementById("topAvatar").textContent = initials || "NV";
+            document.getElementById("heroName").textContent = displayName.split(/\s+/).slice(-2).join(" ");
+            document.getElementById("profileName").textContent = displayName;
+            document.getElementById("profileTitle").textContent =
+                (user.title || "Nhân viên") + " · VKU Enterprise";
+            document.getElementById("profileUsername").textContent = user.username || "--";
+            document.getElementById("profileAvatar").textContent = initials || "NV";
+            document.getElementById("securityAvatar").textContent = initials || "NV";
+
+            const clockEl = document.getElementById("clock");
+            const clockDateEl = document.getElementById("clockDate");
+            const todayLabelEl = document.getElementById("todayLabel");
+            const content = document.getElementById("dashboard");
+            const pageHead = content.querySelector(".page-head");
+            const gridMain = document.getElementById("gridMain");
+            const sideCol = document.getElementById("sideCol");
+            const dashboardExtras = document.getElementById("dashboardExtras");
+            const notificationsSection = document.getElementById("notifications");
+            const profilePanel = document.getElementById("profilePanel");
+            const securityPanel = document.getElementById("securityPanel");
+            const crumbTitle = document.querySelector(".crumb strong");
+            const attendanceBtn = document.getElementById("attendanceBtn");
+            const attendanceBtnLabel = document.getElementById("attendanceBtnLabel");
+            const attendanceSpinner = document.getElementById("attendanceSpinner");
+            const attendanceMessage = document.getElementById("attendanceMessage");
+            const attendanceBadge = document.getElementById("attendanceBadge");
+            const checkInValue = document.getElementById("checkInValue");
+            const checkOutValue = document.getElementById("checkOutValue");
+            const workValue = document.getElementById("workValue");
+            const summaryState = document.getElementById("summaryState");
+            const notifList = document.getElementById("notifList");
+            const unreadBadge = document.getElementById("unreadBadge");
+            const navNotifBadge = document.getElementById("navNotifBadge");
+            const bellDot = document.getElementById("bellDot");
+            const markAllRead = document.getElementById("markAllRead");
+            const toast = document.getElementById("toast");
+            const toastTitle = document.getElementById("toastTitle");
+            const toastText = document.getElementById("toastText");
+            const toastIcon = document.getElementById("toastIcon");
+
+            let attendance = { state: "not_checked_in" };
+            let loadingAttendance = false;
+            let toastTimer = null;
+            let notifications = [];
+
+            function showView(view) {
+                const validViews = ["dashboard", "attendance", "notifications", "profile", "security"];
+                const activeView = validViews.includes(view) ? view : "dashboard";
+                content.dataset.view = activeView;
+                pageHead.hidden = activeView !== "dashboard";
+                gridMain.hidden = ["notifications", "profile", "security"].includes(activeView);
+                dashboardExtras.hidden = activeView !== "dashboard";
+                sideCol.hidden = activeView === "attendance";
+                notificationsSection.hidden = activeView !== "notifications";
+                profilePanel.hidden = activeView !== "profile";
+                securityPanel.hidden = activeView !== "security";
+
+                document.querySelectorAll(".nav-item[data-view]").forEach(function (item) {
+                    item.classList.toggle("active", item.dataset.view === activeView);
+                });
+
+                document.querySelectorAll(".quick-action[data-view]").forEach(function (item) {
+                    item.addEventListener("click", function () {
+                        showView(item.dataset.view);
+                    });
+                });
+
+                const labels = {
+                    dashboard: "Tổng quan",
+                    attendance: "Chấm công",
+                    notifications: "Thông báo",
+                    profile: "Hồ sơ cá nhân",
+                    security: "Bảo mật tài khoản"
+                };
+                crumbTitle.textContent = labels[activeView];
+                if (window.location.hash !== "#" + activeView) {
+                    history.replaceState(null, "", "#" + activeView);
+                }
+                content.classList.remove("is-switching");
+                requestAnimationFrame(function () {
+                    content.classList.add("is-switching");
+                });
+            }
+
+            document.querySelectorAll(".nav-item[data-view]").forEach(function (item) {
+                item.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    showView(item.dataset.view);
+                    if (window.innerWidth <= 1024) {
+                        document.getElementById("app").classList.remove("menu-open");
+                    }
+                });
+            });
+
+            function readNotificationIds() {
+                try {
+                    return JSON.parse(localStorage.getItem("vku.readNotifications") || "[]");
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function writeNotificationIds(ids) {
+                localStorage.setItem("vku.readNotifications", JSON.stringify(ids));
+            }
+
+            function api(path, options) {
+                const config = options || {};
+                return fetch(path, {
+                    method: config.method || "GET",
+                    headers: Object.assign(
+                        { "Content-Type": "application/json" },
+                        { Authorization: "Bearer " + token },
+                        config.headers || {}
+                    ),
+                    body: config.body
+                }).then(async function (response) {
+                    const data = await response.json().catch(function () { return {}; });
+                    if (response.status === 401) {
+                        clearStored();
+                        window.location.replace("/index.html");
+                        throw new Error("Phiên đăng nhập đã hết hạn");
+                    }
+                    if (!response.ok) {
+                        throw new Error(data.error || "Yêu cầu thất bại");
+                    }
+                    return data;
+                });
+            }
+
+            function showToast(title, message, isError) {
+                toastTitle.textContent = title;
+                toastText.textContent = message;
+                toast.classList.toggle("error", Boolean(isError));
+                toastIcon.innerHTML = isError
+                    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>'
+                    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+                toast.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.remove("show");
+                }, 3600);
+            }
+
+            function formatTime(date) {
+                return new Intl.DateTimeFormat("vi-VN", {
+                    timeZone: "Asia/Ho_Chi_Minh",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: false
+                }).format(date);
+            }
+
+            function updateClock() {
+                const now = new Date();
+                clockEl.textContent = formatTime(now);
+                clockDateEl.textContent = new Intl.DateTimeFormat("vi-VN", {
+                    timeZone: "Asia/Ho_Chi_Minh",
+                    weekday: "long",
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                }).format(now);
+                todayLabelEl.textContent = new Intl.DateTimeFormat("vi-VN", {
+                    timeZone: "Asia/Ho_Chi_Minh",
+                    weekday: "short",
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                }).format(now);
+            }
+
+            function minutesToLabel(minutes) {
+                const total = Math.max(0, Number(minutes) || 0);
+                const hours = Math.floor(total / 60);
+                const mins = total % 60;
+                return hours + "h " + String(mins).padStart(2, "0") + "m";
+            }
+
+            function setBadge(kind, text) {
+                attendanceBadge.className = "badge " + kind;
+                attendanceBadge.innerHTML = '<span class="badge-dot"></span> ' + text;
+            }
+
+            function setMessage(text, kind) {
+                attendanceMessage.className = "attendance-message" + (kind ? " " + kind : "");
+                const icon = kind === "error"
+                    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>'
+                    : kind === "ok"
+                        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+                        : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>';
+                attendanceMessage.innerHTML = icon + "<span>" + text + "</span>";
+            }
+
+            function setButton(loading) {
+                loadingAttendance = loading;
+                attendanceBtn.disabled = loading || attendance.state === "completed";
+                attendanceSpinner.hidden = !loading;
+
+                if (loading) {
+                    attendanceBtnLabel.textContent = "Đang xử lý...";
+                    return;
+                }
+
+                if (attendance.state === "not_checked_in") {
+                    attendanceBtn.classList.remove("checkout");
+                    attendanceBtnLabel.textContent = "Chấm vào";
+                    attendanceBtn.disabled = false;
+                } else if (attendance.state === "working") {
+                    attendanceBtn.classList.add("checkout");
+                    attendanceBtnLabel.textContent = "Chấm ra";
+                    attendanceBtn.disabled = false;
+                } else {
+                    attendanceBtn.classList.remove("checkout");
+                    attendanceBtnLabel.textContent = "Đã hoàn tất hôm nay";
+                    attendanceBtn.disabled = true;
+                }
+            }
+
+            function currentWorkMinutes() {
+                if (attendance.state === "not_checked_in" || !attendance.checkIn) return 0;
+                if (attendance.state === "completed") return attendance.workMinutes || 0;
+                return Math.max(0, Math.round((Date.now() - new Date(attendance.checkIn).getTime()) / 60000));
+            }
+
+            function renderAttendance() {
+                checkInValue.textContent = attendance.checkInLabel || "--:--";
+                checkOutValue.textContent = attendance.checkOutLabel || "--:--";
+                workValue.textContent = minutesToLabel(currentWorkMinutes());
+
+                if (attendance.state === "not_checked_in") {
+                    setBadge("neutral", "Chưa chấm công");
+                    summaryState.textContent = "Chưa chấm công";
+                    setMessage("Nhấn chấm vào để bắt đầu ngày làm việc.");
+                } else if (attendance.state === "working") {
+                    setBadge("green", "Đang làm việc");
+                    summaryState.textContent = "Đang làm việc";
+                    setMessage("Bạn đã chấm vào lúc " + attendance.checkInLabel + ". Nhớ chấm ra khi kết thúc ngày.", "ok");
+                } else {
+                    setBadge("amber", "Đã hoàn tất");
+                    summaryState.textContent = "Đã hoàn tất";
+                    setMessage("Bạn đã hoàn tất chấm công hôm nay. Tổng thời gian làm việc: " + minutesToLabel(attendance.workMinutes) + ".", "ok");
+                }
+
+                setButton(loadingAttendance);
+            }
+
+            async function loadAttendance() {
+                try {
+                    const data = await api("/api/employee/attendance/today");
+                    attendance = data.attendance || { state: "not_checked_in" };
+                    renderAttendance();
+                } catch (error) {
+                    setButton(false);
+                    attendanceBtn.disabled = true;
+                    attendanceBtnLabel.textContent = "Không tải được dữ liệu";
+                    setMessage(error.message, "error");
+                }
+            }
+
+            attendanceBtn.addEventListener("click", async function () {
+                if (loadingAttendance) return;
+                const action = attendance.state === "not_checked_in"
+                    ? "check-in"
+                    : attendance.state === "working"
+                        ? "check-out"
+                        : null;
+                if (!action) return;
+
+                setButton(true);
+
+                try {
+                    const data = await api("/api/employee/" + action, { method: "POST" });
+                    attendance = data.attendance || attendance;
+                    loadingAttendance = false;
+                    renderAttendance();
+                    showToast(
+                        action === "check-in" ? "Chấm vào thành công" : "Chấm ra thành công",
+                        data.message || "Dữ liệu chấm công đã được ghi nhận."
+                    );
+                } catch (error) {
+                    loadingAttendance = false;
+                    renderAttendance();
+                    showToast("Không thể chấm công", error.message, true);
+                }
+            });
+
+            function relativeTime(value) {
+                const date = new Date(value);
+                if (Number.isNaN(date.getTime())) return "";
+                const diff = Math.max(0, Date.now() - date.getTime());
+                const minutes = Math.round(diff / 60000);
+                if (minutes < 1) return "Vừa xong";
+                if (minutes < 60) return minutes + " phút trước";
+                const hours = Math.round(minutes / 60);
+                if (hours < 24) return hours + " giờ trước";
+                const days = Math.round(hours / 24);
+                if (days < 7) return days + " ngày trước";
+                return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
+            }
+
+            const CATEGORY_META = {
+                meeting: { label: "Cuộc họp", icon: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' },
+                security: { label: "Bảo mật", icon: '<path d="M12 3 4.5 6.6v5.2c0 4.4 3.1 8.3 7.5 9.2 4.4-.9 7.5-4.8 7.5-9.2V6.6L12 3Z"/><path d="m8.7 12.2 2.1 2.1 4.5-4.6"/>' },
+                event: { label: "Sự kiện", icon: '<path d="m12 3 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8Z"/>' },
+                hr: { label: "Nhân sự", icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>' },
+                company: { label: "Công ty", icon: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>' }
+            };
+
+            function updateUnreadCount() {
+                const readIds = readNotificationIds();
+                const unread = notifications.filter(function (item) {
+                    return !readIds.includes(item.id);
+                }).length;
+
+                [unreadBadge, navNotifBadge].forEach(function (el) {
+                    el.textContent = unread;
+                    el.hidden = unread === 0;
+                });
+                bellDot.hidden = unread === 0;
+
+                notifList.querySelectorAll(".notif-item").forEach(function (item) {
+                    const isRead = readIds.includes(Number(item.dataset.id));
+                    item.classList.toggle("unread", !isRead);
+                });
+            }
+
+            function renderNotifications() {
+                if (!notifications.length) {
+                    notifList.innerHTML = '<div class="empty">Chưa có thông báo nội bộ.</div>';
+                    updateUnreadCount();
+                    return;
+                }
+
+                notifList.innerHTML = notifications.map(function (item) {
+                    const meta = CATEGORY_META[item.category] || CATEGORY_META.company;
+                    return (
+                        '<article class="notif-item unread" data-id="' + item.id + '">' +
+                            '<span class="notif-icon ' + (CATEGORY_META[item.category] ? item.category : "company") + '">' +
+                                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + meta.icon + '</svg>' +
+                            '</span>' +
+                            '<div class="notif-body">' +
+                                '<strong>' + escapeHtml(item.title) + '</strong>' +
+                                '<p>' + escapeHtml(item.body) + '</p>' +
+                                '<div class="notif-meta">' +
+                                    '<span class="notif-cat">' + meta.label + '</span>' +
+                                    '<span>·</span>' +
+                                    '<span>' + relativeTime(item.created_at) + '</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<span class="unread-dot"></span>' +
+                        '</article>'
+                    );
+                }).join("");
+
+                updateUnreadCount();
+            }
+
+            function escapeHtml(value) {
+                return String(value == null ? "" : value)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            async function loadNotifications() {
+                try {
+                    const data = await api("/api/employee/notifications");
+                    notifications = data.notifications || [];
+                    renderNotifications();
+                } catch (error) {
+                    notifList.innerHTML = '<div class="empty">Không tải được thông báo: ' + escapeHtml(error.message) + '</div>';
+                }
+            }
+
+            notifList.addEventListener("click", function (event) {
+                const item = event.target.closest(".notif-item");
+                if (!item) return;
+                const id = Number(item.dataset.id);
+                const ids = readNotificationIds();
+                if (!ids.includes(id)) {
+                    ids.push(id);
+                    writeNotificationIds(ids);
+                    updateUnreadCount();
+                }
+            });
+
+            markAllRead.addEventListener("click", function () {
+                writeNotificationIds(notifications.map(function (item) { return item.id; }));
+                updateUnreadCount();
+                showToast("Đã đánh dấu đã đọc", "Tất cả thông báo đã được đánh dấu.");
+            });
+
+            document.getElementById("bellBtn").addEventListener("click", function () {
+                showView("notifications");
+            });
+
+            document.getElementById("logoutBtn").addEventListener("click", async function () {
+                try {
+                    await api("/api/logout", { method: "POST" });
+                } catch (error) {
+                    /* token đã hết hạn thì vẫn đăng xuất cục bộ */
+                }
+                clearStored();
+                window.location.replace("/index.html");
+            });
+
+            const app = document.getElementById("app");
+            document.getElementById("mobileMenu").addEventListener("click", function () {
+                app.classList.add("menu-open");
+            });
+            document.getElementById("backdrop").addEventListener("click", function () {
+                app.classList.remove("menu-open");
+            });
+
+            updateClock();
+            setInterval(updateClock, 1000);
+            setInterval(function () {
+                if (attendance.state === "working") {
+                    workValue.textContent = minutesToLabel(currentWorkMinutes());
+                }
+            }, 30000);
+
+            function renderEmployeeActivity() {
+                const values = [72, 86, 64, 92, 88, 76, 90];
+                const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+                document.getElementById("employeeActivityChart").innerHTML =
+                    values.map(function (value, index) {
+                        return '<div class="activity-bar"><i style="height:' + value + '%"></i><span>' +
+                            labels[index] + '</span></div>';
+                    }).join("");
+            }
+
+            async function loadSecuritySummary() {
+                try {
+                    const data = await api("/api/employee/security-summary");
+                    document.getElementById("cisKpi").textContent =
+                        data.cisScore + "/" + data.cisMax;
+                    document.getElementById("cisRingScore").textContent = data.cisScore;
+                    document.getElementById("cisKpiNote").textContent =
+                        data.passedChecks + "/" + data.totalChecks + " kiểm tra đạt";
+                    document.getElementById("cisStatus").textContent = data.status;
+                    const checkMap = [
+                        "cisCheckUser",
+                        "cisCheckFs",
+                        "cisCheckCaps",
+                        "cisCheckPriv"
+                    ];
+                    (data.checks || []).forEach(function (check, index) {
+                        document.getElementById(checkMap[index]).textContent =
+                            check.pass ? "Đạt" : "Chưa đạt";
+                    });
+                } catch (error) {
+                    document.getElementById("cisKpiNote").textContent = "Không thể kiểm tra";
+                    document.getElementById("cisStatus").textContent = "Ngoại tuyến";
+                }
+            }
+
+            renderEmployeeActivity();
+            document.getElementById("workdayCount").textContent = "22";
+            document.getElementById("workHours").textContent = "176h";
+            showView(window.location.hash.slice(1) || "dashboard");
+            loadAttendance();
+            loadNotifications();
+            loadSecuritySummary();
+        })();
+    </script>
+</body>
+</html>
